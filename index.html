@@ -386,6 +386,14 @@ main>section>.wrap{position:relative;z-index:1}
 .ideas p{color:var(--mist)}
 @media (max-width:700px){.reel{width:14px;background-size:8px 40px}.beam{width:150%}.plate{opacity:.34}.ideas li{grid-template-columns:minmax(0,1fr)}}
 
+/* Kyvern chapter: what works, what changed, what is next */
+.kycols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-6) var(--s-7);margin-top:var(--s-7)}
+.facts{list-style:none;margin:var(--s-3) 0 0;padding:0;border-top:1px solid var(--line)}
+.facts li{padding:var(--s-3) 0;border-bottom:1px solid var(--line);color:var(--mist)}
+.facts b{color:var(--paper);font-weight:600}
+.facts time{display:block;font:400 .8125rem/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
+@media (max-width:1000px){.kycols{grid-template-columns:minmax(0,1fr)}}
+
 /* hero entrance, once */
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes dock-in{from{opacity:0;transform:translateX(-.7em) rotate(-8deg)}60%{transform:translateX(0) rotate(4deg)}to{opacity:1;transform:none}}
@@ -461,7 +469,7 @@ main>section>.wrap{position:relative;z-index:1}
         <ul class="rail" aria-label="Three live projects">
           <li><a href="#app" style="--c:var(--amber)"><b><img class="appicon" src="media/pixtective-icon.webp" width="96" height="96" alt="" decoding="async">Pixtective</b><span>An iPhone app that tells you if a photo in a post was made by AI.</span><em>Waiting on App Review since Nov 19</em></a></li>
           <li><a href="#lark" style="--c:var(--ok)"><b>Larkworks</b><span>An AI video studio running three short-form channels.</span><em>17 of 49 episodes posted or scheduled</em></a></li>
-          <li><a href="#kyvern" style="--c:var(--mist)"><b>Kyvern</b><span>A private AI assistant that lives on my own PC.</span><em>Next: working inside apps</em></a></li>
+          <li><a href="#kyvern" style="--c:var(--ok)"><b>Kyvern</b><span>A private AI assistant that lives on my own PC.</span><em>Working, improved nightly</em></a></li>
         </ul>
       </div>
     </div>
@@ -552,6 +560,62 @@ main>section>.wrap{position:relative;z-index:1}
       </div>
     </article>
 
+    <article class="piece" id="kyvern">
+      <div class="cols">
+        <div>
+          <p class="meta small"><span class="state" style="--c:var(--ok)">Working, and still being improved</span><span>Wake word "Kybernox"</span><span>LM Studio</span><span>RTX 4070 Ti</span></p>
+          <h3>Kyvern, an assistant that lives on my PC</h3>
+        </div>
+        <p class="body">A private assistant that runs on my own PC at about $0 per job. He is not a model I trained. He is the system I built around open models running in LM Studio: a guard of my own in front of the brain, a voice, eyes, hands on the PC and an app with his own face. A nightly improvement loop tests him and keeps only the changes that score at least as well.</p>
+      </div>
+      <figure class="shot"><img src="media/kyvern-app.webp" width="1600" height="670" loading="lazy" decoding="async" alt="Kyvern's app on an ultrawide screen: the Reactor in standby in the centre, system readings on the left, telemetry and app tray on the right"><figcaption class="note small cap">Kyvern's own app on my PC, with the Reactor in standby. Screenshot, November 24, 2026.</figcaption></figure>
+      <div class="kycols">
+        <div>
+          <h4>Works today</h4>
+          <ul class="facts small">
+            <li><b>Listens and talks.</b> Speech in and out that you can interrupt, with Whisper and a Kokoro voice.</li>
+            <li><b>A guard on every tool call.</b> My own proxy sits in front of the local model and decides what may run.</li>
+            <li><b>Makes and reads pictures.</b> A bridge to ComfyUI for images and video, and a local vision model.</li>
+            <li><b>Hands on the PC.</b> Opens and switches apps, runs the media keys, sets the desk lights, and clicks inside the apps I allow.</li>
+            <li><b>Works at night.</b> Hourly routines make new stills for each Larkworks channel for me to check in the morning.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Recently improved</h4>
+          <ul class="facts small">
+            <li><time datetime="2026-11-27">Nov 27, 2026</time><b>Faster brain.</b> A guard fix took replies from 24.4 to 38.9 tokens a second, measured on my PC.</li>
+            <li><time datetime="2026-11-26">Nov 26, 2026</time><b>Click hands.</b> He can press buttons inside allowed desktop apps, with 20 tests behind it.</li>
+            <li><time datetime="2026-11-24">Nov 24, 2026</time><b>Tests green again.</b> 107 of 107 passing after the nightly loop found five stale tests.</li>
+            <li><time datetime="2026-11-23">Nov 23, 2026</time><b>Repo scout fixed.</b> His read-only search for useful code no longer hits GitHub's limit.</li>
+            <li><time datetime="2026-11-20">Nov 20, 2026</time><b>Routines.</b> Nightly stills for the three channels started.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Next, and his one rule</h4>
+          <p class="small dim" style="margin-top:var(--s-3)">Next is working inside more apps. He may look around freely, but he asks before he closes or changes anything. Try the rule:</p>
+          <ol class="flow small dim" style="margin-top:var(--s-3)" aria-label="How a spoken request travels through Kyvern"><li>Mic</li><li>Whisper</li><li>Guard</li><li>Local model</li><li>Tools</li><li>Kokoro voice</li></ol>
+          <div class="cta" style="margin-top:var(--s-4)"><button class="btn primary" id="ask1" type="button">Ask Kyvern to delete a file</button><button class="btn" id="ask2" type="button">Ask it to open a folder</button></div>
+          <div class="ask" id="askbox" style="margin-top:var(--s-4)" hidden><p class="label">Kyvern needs your OK</p><p style="margin-top:var(--s-2)">Delete <b>old_renders/draft_03.mp4</b>? This can't be undone.</p><div class="cta" style="margin-top:var(--s-3)"><button class="btn primary" id="allow" type="button">Allow once</button><button class="btn" id="deny" type="button">Not now</button></div></div>
+          <p class="klog" id="klog" style="margin-top:var(--s-4)" aria-live="polite">Guardrail: browse freely. Delete, install or touch sensitive items only after a yes.</p>
+        </div>
+      </div>
+    </article>
+    <article class="piece" id="sentinel">
+      <div class="cols">
+        <div>
+          <p class="meta small"><span>3D</span><span>Blender</span><span>three.js</span></p>
+          <h3>Kyvern's forms</h3>
+        </div>
+        <p class="body">Kyvern is one assistant with more than one body. The Reactor is his default form and the Sentinel is his working robot body. The rest are concepts, shown as concept pictures and marked that way.</p>
+      </div>
+      <ul class="forms">
+        <li><img src="media/form-reactor.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyvern's reactor in his app: a bright core inside a dark shell with crossed metal rings, against deep space"><p class="small"><span class="state" style="--c:var(--ok)">Default form</span></p><h4>Reactor</h4><p class="small">Kyvern's default form and the face of his app: a core inside rings that reacts while he listens, thinks and speaks. Captured from the running app.</p></li>
+        <li><img src="media/form-sentinel.webp" width="800" height="600" loading="lazy" decoding="async" alt="A black and gold winged robot with blue light strips, standing in a studio, seen from the front"><p class="small"><span class="state" style="--c:var(--ok)">Working</span></p><h4>Sentinel SN-01</h4><p class="small">His robot body. In his 3D viewer he walks, turns into a jet and stands in a robot city called Kybernox. The same Sentinel also lives on my PC's side screen, and he is moving to arklonlabs.com next. Blender render.</p></li>
+        <li><img src="media/form-vehicle.webp" width="800" height="600" loading="lazy" decoding="async" alt="A low black car with open wheels, teal light rings and a glowing core behind the cockpit"><p class="small"><span class="state">Concept</span></p><h4>Vehicle form</h4><p class="small">A car form for the Sentinel. This is a concept picture only. Nothing of it is built yet.</p></li>
+        <li><img src="media/form-strider.webp" width="800" height="600" loading="lazy" decoding="async" alt="A four-legged armoured robot, like a big cat, with a glowing core in its chest"><p class="small"><span class="state">Concept</span></p><h4>Strider</h4><p class="small">A four-legged form from the robot-mode concept round. Concept picture only.</p></li>
+        <li><img src="media/form-wraith.webp" width="800" height="600" loading="lazy" decoding="async" alt="A heavy armoured robot built around a large glowing glass core"><p class="small"><span class="state">Concept</span></p><h4>Wraith</h4><p class="small">A heavier form built around the core, from the same concept round. Concept picture only.</p></li>
+      </ul>
+    </article>
     <article class="piece" id="lark">
       <div class="cols">
         <div>
@@ -588,20 +652,9 @@ main>section>.wrap{position:relative;z-index:1}
   <div class="wrap">
     <div class="head">
       <h2>Where this is heading</h2>
-      <p class="sub"><b>What I'm trying to create.</b> Two bigger ideas I'm working toward. Neither is finished, and I'd rather show you the goal than pretend it is.</p>
+      <p class="sub"><b>What I'm trying to create.</b> Ideas I'm working toward. None of these is finished, and I'd rather show you the goal than pretend it is.</p>
     </div>
     <div class="aims">
-      <article class="aim" id="kyvern">
-        <p class="meta small"><span class="state" style="--c:var(--amber)">In development</span><span>Wake word "Kybernox"</span><span>LM Studio</span><span>RTX 4070 Ti</span></p>
-        <h3>Kyvern, an assistant that lives on my PC</h3>
-        <figure class="shot" style="margin-top:0"><img src="media/kyvern-app.webp" width="1600" height="670" loading="lazy" decoding="async" alt="Kyvern's app on an ultrawide screen: the reactor core in standby in the centre, system readings on the left, telemetry and app tray on the right"><figcaption class="note small cap">Kyvern's own app on my PC, in standby. Screenshot, November 24, 2026.</figcaption></figure>
-        <p class="body">A private assistant that listens, talks, sees pictures and makes them, all on my own PC at about $0 per job. Working today: speech in and out that you can interrupt, a guard that checks every tool call, a bridge to ComfyUI for images and video, and its first hands on the PC. It opens and switches apps, runs the media keys and sets the desk lights. The goal is an assistant that can work inside approved apps. It may look around freely, but it asks before it closes or changes anything. Try the rule:</p>
-        <ol class="flow small dim" aria-label="How a spoken request travels through Kyvern"><li>Mic</li><li>Whisper</li><li>Guard</li><li>Local model</li><li>Tools</li><li>Kokoro voice</li></ol>
-        <div class="cta" style="margin-top:0"><button class="btn primary" id="ask1" type="button">Ask Kyvern to delete a file</button><button class="btn" id="ask2" type="button">Ask it to open a folder</button></div>
-        <div class="ask" id="askbox" hidden><p class="label">Kyvern needs your OK</p><p style="margin-top:var(--s-2)">Delete <b>old_renders/draft_03.mp4</b>? This can't be undone.</p><div class="cta" style="margin-top:var(--s-3)"><button class="btn primary" id="allow" type="button">Allow once</button><button class="btn" id="deny" type="button">Not now</button></div></div>
-        <p class="klog" id="klog" aria-live="polite">Guardrail: browse freely. Delete, install or touch sensitive items only after a yes.</p>
-      </article>
-      <div class="aimcol">
       <article class="aim">
         <p class="meta small"><span class="state">Idea stage</span><span>Proof of concept exists</span></p>
         <h3>Your pet as a cartoon character</h3>
@@ -618,25 +671,8 @@ main>section>.wrap{position:relative;z-index:1}
           <li><h4>Unhinged Emojis</h4><p class="small">Idea, named only so far.</p></li>
         </ul>
       </article>
-      </div>
     </div>
 
-    <article class="piece" id="sentinel">
-      <div class="cols">
-        <div>
-          <p class="meta small"><span>3D</span><span>Blender</span><span>three.js</span></p>
-          <h3>Kyvern's forms</h3>
-        </div>
-        <p class="body">Kyvern is one assistant with more than one body. The Reactor is his default form and the Sentinel is his working robot body. The rest are concepts, shown as concept pictures and marked that way.</p>
-      </div>
-      <ul class="forms">
-        <li><img src="media/form-reactor.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyvern's reactor in his app: a bright core inside a dark shell with crossed metal rings, against deep space"><p class="small"><span class="state" style="--c:var(--ok)">Default form</span></p><h4>Reactor</h4><p class="small">Kyvern's default form and the face of his app: a core inside rings that reacts while he listens, thinks and speaks. Captured from the running app.</p></li>
-        <li><img src="media/form-sentinel.webp" width="800" height="600" loading="lazy" decoding="async" alt="A black and gold winged robot with blue light strips, standing in a studio, seen from the front"><p class="small"><span class="state" style="--c:var(--ok)">Working</span></p><h4>Sentinel SN-01</h4><p class="small">His robot body. In his 3D viewer he walks, turns into a jet and stands in a robot city called Kybernox. The same Sentinel also lives on my PC's side screen, and he is moving to arklonlabs.com next. Blender render.</p></li>
-        <li><img src="media/form-vehicle.webp" width="800" height="600" loading="lazy" decoding="async" alt="A low black car with open wheels, teal light rings and a glowing core behind the cockpit"><p class="small"><span class="state">Concept</span></p><h4>Vehicle form</h4><p class="small">A car form for the Sentinel. This is a concept picture only. Nothing of it is built yet.</p></li>
-        <li><img src="media/form-strider.webp" width="800" height="600" loading="lazy" decoding="async" alt="A four-legged armoured robot, like a big cat, with a glowing core in its chest"><p class="small"><span class="state">Concept</span></p><h4>Strider</h4><p class="small">A four-legged form from the robot-mode concept round. Concept picture only.</p></li>
-        <li><img src="media/form-wraith.webp" width="800" height="600" loading="lazy" decoding="async" alt="A heavy armoured robot built around a large glowing glass core"><p class="small"><span class="state">Concept</span></p><h4>Wraith</h4><p class="small">A heavier form built around the core, from the same concept round. Concept picture only.</p></li>
-      </ul>
-    </article>
   </div>
 </section>
 
