@@ -408,6 +408,11 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 .facts time{display:block;font:400 .8125rem/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--slate)}
 @media (max-width:1000px){.kycols{grid-template-columns:minmax(0,1fr)}}
 
+/* one idea block now: full width, list in two columns */
+.aims{grid-template-columns:minmax(0,1fr)}
+.ideasbox .ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s-8)}
+@media (max-width:900px){.ideasbox .ideas{grid-template-columns:minmax(0,1fr)}}
+
 /* hero entrance, once */
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 @keyframes dock-in{from{opacity:0;transform:translateX(-.7em) rotate(-8deg)}60%{transform:translateX(0) rotate(4deg)}to{opacity:1;transform:none}}
@@ -680,12 +685,6 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
       <p class="sub"><b>What I'm trying to create.</b> Ideas I'm working toward. None of these is finished, and I'd rather show you the goal than pretend it is.</p>
     </div>
     <div class="aims">
-      <article class="aim">
-        <p class="meta small"><span class="state">Idea stage</span><span>Proof of concept exists</span></p>
-        <h3>Your pet as a cartoon character</h3>
-        <p class="body">An app that turns anyone's pet photos into a consistent animated character. Bacon and Socks is my proof of concept: two real cats who look like themselves in every episode.</p>
-        <ol class="flow small dim" aria-label="Pet photos become a character lock, which becomes an animated character"><li>Pet photos</li><li>Character lock</li><li>Animated character</li></ol>
-      </article>
       <article class="aim ideasbox">
         <p class="meta small"><span class="state">Idea stage</span><span>Apps on my list</span></p>
         <h3>More apps I want to build</h3>
