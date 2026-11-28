@@ -24,8 +24,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%2304090D%27/%3E%3Cpath d=%27M9 8v16M9 16l10-8M12 14l8 10%27 stroke=%27%23FFB36B%27 stroke-width=%273%27 fill=%27none%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;300;400;500&family=Figtree:wght@400;500;600&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;300;400;500&family=Figtree:wght@400;500;600&family=Kalam:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;300;400;500&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;300;400;500&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"></noscript>
 <link rel="preload" as="image" href="media/frames/d/0011.webp" media="(min-width:701px)">
 <link rel="preload" as="image" href="media/frames/m/0006.webp" media="(max-width:700px)">
 <style>
@@ -493,36 +493,6 @@ h4,.rail b,.verds button,.pbar,.pverd strong{font-weight:400;letter-spacing:0}
 .io dt{font:400 .75rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
 .io dd{margin:0;color:var(--paper)}
 
-/* the episode board: the look of my Kyvern Task List (kyvern-notes\note.css), rewritten for this page. Colours are the widget's own.
-   Its handwriting is Segoe Print, a Windows font; where that is missing, Kalam stands in. */
-.kb{--kb-board:#171a21;--kb-ink:#f1f2f4;--kb-soft:rgba(241,242,244,.62);--kb-hand:"Segoe Print","Kalam","Ink Free","Bradley Hand",cursive;
-  margin-top:var(--s-8);padding:12px;border-radius:14px;background:linear-gradient(140deg,#2a2a2e 0%,#0b0b0c 18%,#000 50%,#0c0c0d 82%,#26262a 100%);box-shadow:0 24px 50px -20px rgb(0 0 0/.9)}
-.kb-board{position:relative;border-radius:6px;background:var(--kb-board);padding:30px 30px 26px;color:var(--kb-ink);font-family:var(--kb-hand);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 14px 30px rgba(255,255,255,.035),inset 0 -20px 40px rgba(0,0,0,.22)}
-.kb-inner{position:absolute;inset:7px;border:1.5px solid var(--kb-ink);border-radius:5px;opacity:.8;pointer-events:none}
-.kb-inner i{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--kb-ink) 45%,rgba(0,0,0,.55) 100%);box-shadow:0 1px 2px rgba(0,0,0,.5)}
-.kb-inner i:nth-child(1){left:7px;top:7px}.kb-inner i:nth-child(2){right:7px;top:7px}.kb-inner i:nth-child(3){left:7px;bottom:7px}.kb-inner i:nth-child(4){right:7px;bottom:7px}
-.kb-head{text-align:center;padding:4px 16px 14px}
-.kb-head h4{font:700 clamp(1.25rem,2.2vw,1.6875rem)/1.25 var(--kb-hand);letter-spacing:.2px;color:var(--kb-ink)}
-.kb-rule{position:relative;height:12px;width:min(62%,300px);margin:6px auto 0}
-.kb-rule i{position:absolute;left:6px;right:6px;top:5px;height:2px;border-radius:2px;background:#74b8ff}
-.kb-rule::before,.kb-rule::after{content:"";position:absolute;top:1.5px;width:9px;height:9px;background:#74b8ff;transform:rotate(45deg);border-radius:1.5px}
-.kb-rule::before{left:0}.kb-rule::after{right:0}
-.kb-head p{margin-top:5px;font:500 .8125rem/1.4 "Segoe UI",system-ui,sans-serif;color:var(--kb-soft);letter-spacing:.2px}
-.kb-cols{columns:300px auto;column-gap:30px}
-.kb-cat{break-inside:avoid;margin:0 0 18px;padding-top:2px;--c:#74b8ff}
-.kb-cat[data-c="1"]{--c:#f0b765}.kb-cat[data-c="2"]{--c:#7ed3a0}.kb-cat[data-c="3"]{--c:#b7a4ff}
-.kb-cat h5{margin:0 0 6px;padding-bottom:3px;font:700 1.1875rem/1.25 var(--kb-hand);color:var(--c);position:relative}
-.kb-cat h5::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--c);opacity:.9}
-.kb-cat h5 small{font:600 .75rem/1 "Segoe UI",system-ui,sans-serif;opacity:.75;margin-left:7px;letter-spacing:.3px}
-.kb-cat ul{list-style:none;margin:0;padding:0}
-.kb-cat li{display:flex;align-items:flex-start;gap:9px;padding:3.5px 2px;font-size:1rem;line-height:1.4}
-.kb-cat li b{font-weight:700;color:var(--c)}
-.kb-box{flex:none;width:19px;height:19px;margin-top:3px;border:1.6px solid var(--kb-ink);border-radius:4px;opacity:.9}
-.kb-box svg{display:block;width:100%;height:100%;fill:none;stroke:var(--c);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.kb-pin{float:right;width:84px;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 40%;margin:4px 2px 6px 12px;border:3px solid var(--kb-ink);border-radius:3px;transform:rotate(2.5deg);box-shadow:0 6px 14px rgba(0,0,0,.5)}
-@media (max-width:700px){.kb{padding:8px}.kb-board{padding:26px 18px 20px}.kb-pin{width:72px}}
-
 /* corner screws, from my Task List note (kyvern-notes\note.css .stud): decoration only */
 main>section>.wrap>*::before,.dock .filmcap::before,.filmpiece::before,.shot.live::before{content:"";position:absolute;inset:12px;z-index:3;pointer-events:none;
   --sc:radial-gradient(circle closest-side at 42% 38%,#fff 0,#f1f2f4 45%,rgba(60,66,74,.9) 88%,transparent 100%);
@@ -530,6 +500,32 @@ main>section>.wrap>*::before,.dock .filmcap::before,.filmpiece::before,.shot.liv
 .shot.live::before{inset:5px;background-size:8px 8px}
 main>section>.wrap>#copylog:empty::before{content:none}
 @media (max-width:700px){main>section>.wrap>*::before,.dock .filmcap::before,.filmpiece::before{inset:7px;background-size:7px 7px}}
+
+/* each episode step is its own square note, in the look of my Kyvern Task List note (kyvern-notes\note.css): slate board, thin frame, corner studs */
+.notes{list-style:none;margin:var(--s-5) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4)}
+.snote{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);text-align:center;padding:var(--s-7) var(--s-6);
+  border-radius:8px;background:#171a21;color:#f1f2f4;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 14px 30px rgba(255,255,255,.035),inset 0 -20px 40px rgba(0,0,0,.22),0 0 0 5px #0b0b0c,0 0 0 6px rgba(255,255,255,.14),0 18px 36px -16px rgb(0 0 0/.9)}
+.snote::before{content:"";position:absolute;inset:9px;border:1.5px solid rgba(241,242,244,.8);border-radius:5px;pointer-events:none}
+.snote::after{content:"";position:absolute;inset:9px;pointer-events:none;
+  --sc:radial-gradient(circle closest-side at 42% 38%,#fff 0,#f1f2f4 45%,rgba(60,66,74,.9) 88%,transparent 100%);
+  background:var(--sc) 0 0/10px 10px no-repeat,var(--sc) 100% 0/10px 10px no-repeat,var(--sc) 0 100%/10px 10px no-repeat,var(--sc) 100% 100%/10px 10px no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.snote .num{font:300 1.5rem/1 var(--display);letter-spacing:.14em;color:var(--amber)}
+.snote h4{font:400 clamp(1.375rem,1.9vw,1.75rem)/1.15 var(--display);color:#f1f2f4}
+.snote p{color:rgba(241,242,244,.82);max-width:30ch}
+.snote dl{margin:var(--s-2) 0 0;display:grid;gap:6px;justify-items:center}
+.snote dl div{display:grid;gap:1px}
+.snote dt{font:400 .6875rem/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#74b8ff}
+.snote dd{margin:0;color:#f1f2f4}
+@media (max-width:1000px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.notes{grid-template-columns:minmax(0,1fr)}.snote{aspect-ratio:auto;min-height:300px;padding:var(--s-7) var(--s-5)}}
+/* screws on the phone too: they sit in its bezel corners */
+.phone{position:relative}
+.phone::before{content:"";position:absolute;inset:9px;z-index:3;pointer-events:none;
+  --sc:radial-gradient(circle closest-side at 42% 38%,#fff 0,#f1f2f4 45%,rgba(60,66,74,.9) 88%,transparent 100%);
+  background:var(--sc) 0 0/7px 7px no-repeat,var(--sc) 100% 0/7px 7px no-repeat,var(--sc) 0 100%/7px 7px no-repeat,var(--sc) 100% 100%/7px 7px no-repeat}
+.ideasbox .ideas{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s-7)}.ideasbox .ideas li{grid-template-columns:minmax(0,1fr);align-content:start}
+@media (max-width:900px){.ideasbox .ideas{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -733,23 +729,18 @@ main>section>.wrap>#copylog:empty::before{content:none}
         <div class="row chan"><img class="chanpic" src="media/chan-yuna.webp" width="320" height="320" loading="lazy" decoding="async" alt="Yuna Mizuhara's channel picture: short dark hair with a blue sheen, a triangle hair clip and silver earrings"><span class="label">Virtual character / <br>2 a week</span><h4>Yuna Mizuhara</h4><p class="small">A virtual character with a locked look and a fixed voice, so she is the same person in every video.</p></div>
         <div class="row chan"><img class="chanpic" src="media/chan-bacon-socks.webp" width="320" height="320" loading="lazy" decoding="async" alt="The two real cats from the first Bacon and Socks episode cover: a grey tabby above, a black and white cat below"><span class="label">Pet characters / <br>2 a week</span><h4>Bacon and Socks</h4><p class="small">Two real cats turned into animated characters, built from photos and footage of the actual cats.</p></div>
       </div>
-      <div class="kb" id="epboard">
-        <div class="kb-board">
-          <div class="kb-inner" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <header class="kb-head"><h4>How one episode moves from idea to posted</h4><div class="kb-rule" aria-hidden="true"><i></i></div><p>9 steps &middot; ticked for LW-01, The Rainbow Wiggle Song &middot; 18 of 50 episodes posted or scheduled</p></header>
-          <div class="kb-cols">
-          <section class="kb-cat" data-c="0"><h5>Plan <small>01</small></h5><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>One plan file per episode: 1 to 6 shots of 4 to 15 seconds, one small action each, camera locked.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> Claude Code and a plan lint script.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> plan.json. LW-01 has 4 shots.</span></li></ul></section>
-          <section class="kb-cat" data-c="1"><h5>Lock <small>02</small></h5><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>Each channel's lock file is pasted word for word into every still prompt, with up to three approved reference images.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> lock files and reference stills.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> the same faces in every episode.</span></li></ul></section>
-          <section class="kb-cat" data-c="2"><h5>Stills <small>03</small></h5><img class="kb-pin" src="media/ep-still.webp" width="480" height="853" loading="lazy" decoding="async" alt="Shot A still from The Rainbow Wiggle Song: Tiko the gecko, Bibi the robot and Momo the cloud wave in a flower field, holding two balloons"><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>The first frame of each shot is made as a still, about one to three minutes an image, at no cash cost.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> ComfyUI with a ChatGPT image node or a local image model.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> LW-01 has 4 stills. Shot A is pinned here.</span></li></ul></section>
-          <section class="kb-cat" data-c="3"><h5>QC <small>04</small></h5><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>Every still is checked against the lock's fail list before any money is spent.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> the fail list and face check scripts.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> approved stills only. A bad still is free to redo.</span></li></ul></section>
-          <section class="kb-cat" data-c="0"><h5>Render <small>05</small></h5><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>I get a written quote first, and nothing renders until I say yes. Every spend goes in a log.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> Seedance 2.5 on Replicate, $0.24 a second at 720p.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> LW-01 is 4 clips, 35 seconds, $8.40.</span></li></ul></section>
-          <section class="kb-cat" data-c="1"><h5>Voice and music <small>06</small></h5><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>Saved voices keep each character sounding the same. Songs are made with exact lyrics.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> ElevenLabs voices and ElevenLabs Music.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> LW-01 has a 30 second song plus hello and goodbye lines.</span></li></ul></section>
-          <section class="kb-cat" data-c="2"><h5>Assemble <small>07</small></h5><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>Clips are cut together at 1080 by 1920 with music ducked under the voices, then captioned.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> ffmpeg and faster-whisper, plus a hook check for a dead first second.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> one finished vertical video.</span></li></ul></section>
-          <section class="kb-cat" data-c="3"><h5>Post <small>08</small></h5><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>An upload package holds the title, caption, hashtags, Made for Kids setting and cover pick. I watch every final.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> Metricool, scheduled by me.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> LW-01 posted October 26, 2026 on YouTube Shorts and Instagram Reels.</span></li></ul></section>
-          <section class="kb-cat" data-c="0"><h5>Learn <small>09</small></h5><ul><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span>Seven days after posting, the numbers go into the tracker.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Tools:</b> a stats script and LESSONS.md.</span></li><li><i class="kb-box" aria-hidden="true"><svg viewBox="0 0 19 19"><path d="M4 10l3.5 3.5L15 5.5"/></svg></i><span><b>Out:</b> every mistake becomes a rule, so it can't happen twice.</span></li></ul></section>
-          </div>
-        </div>
-      </div>
+      <div class="striphead"><div><p class="label" id="striplabel">How one episode moves from idea to posted</p><p class="small stripintro">Nine steps, the same for every channel. The example is LW-01, The Rainbow Wiggle Song: four shots, 35 seconds, $8.40 to render. 18 of 50 episodes on the tracker are posted or scheduled.</p></div></div>
+      <ol class="notes" aria-labelledby="striplabel">
+        <li class="snote"><span class="num" aria-hidden="true">I</span><h4>Plan</h4><p class="small">One plan file per episode: up to six short shots, one small action each.</p><dl class="small"><div><dt>Tools</dt><dd>Claude Code, lint script</dd></div><div><dt>Out</dt><dd>plan.json, 4 shots for LW-01</dd></div></dl></li>
+        <li class="snote"><span class="num" aria-hidden="true">II</span><h4>Lock</h4><p class="small">The channel's lock file goes word for word into every still prompt.</p><dl class="small"><div><dt>Tools</dt><dd>Lock files, reference stills</dd></div><div><dt>Out</dt><dd>The same faces every episode</dd></div></dl></li>
+        <li class="snote"><span class="num" aria-hidden="true">III</span><h4>Stills</h4><p class="small">The first frame of each shot is made as a still, at no cash cost.</p><dl class="small"><div><dt>Tools</dt><dd>ComfyUI</dd></div><div><dt>Out</dt><dd>4 stills for LW-01</dd></div></dl></li>
+        <li class="snote"><span class="num" aria-hidden="true">IV</span><h4>QC</h4><p class="small">Every still is checked against the lock's fail list before money is spent.</p><dl class="small"><div><dt>Tools</dt><dd>Fail list, face check scripts</dd></div><div><dt>Out</dt><dd>Approved stills only</dd></div></dl></li>
+        <li class="snote"><span class="num" aria-hidden="true">V</span><h4>Render</h4><p class="small">A written quote first. Nothing renders until I say yes.</p><dl class="small"><div><dt>Tools</dt><dd>Seedance 2.5 on Replicate</dd></div><div><dt>Out</dt><dd>4 clips, 35 seconds, $8.40</dd></div></dl></li>
+        <li class="snote"><span class="num" aria-hidden="true">VI</span><h4>Voice and music</h4><p class="small">Saved voices keep each character the same. Songs use exact lyrics.</p><dl class="small"><div><dt>Tools</dt><dd>ElevenLabs</dd></div><div><dt>Out</dt><dd>A 30 second song and spoken lines</dd></div></dl></li>
+        <li class="snote"><span class="num" aria-hidden="true">VII</span><h4>Assemble</h4><p class="small">Clips are cut to 1080 by 1920, music ducked, captions added.</p><dl class="small"><div><dt>Tools</dt><dd>ffmpeg, faster-whisper</dd></div><div><dt>Out</dt><dd>One finished vertical video</dd></div></dl></li>
+        <li class="snote"><span class="num" aria-hidden="true">VIII</span><h4>Post</h4><p class="small">I watch every final and schedule it myself.</p><dl class="small"><div><dt>Tools</dt><dd>Metricool</dd></div><div><dt>Out</dt><dd>Posted October 26, 2026</dd></div></dl></li>
+        <li class="snote"><span class="num" aria-hidden="true">IX</span><h4>Learn</h4><p class="small">Numbers go in the tracker after seven days. Mistakes become rules.</p><dl class="small"><div><dt>Tools</dt><dd>Stats script, LESSONS.md</dd></div><div><dt>Out</dt><dd>It can't happen twice</dd></div></dl></li>
+      </ol>
     </article>
   </div>
 </section>
@@ -767,8 +758,7 @@ main>section>.wrap>#copylog:empty::before{content:none}
         <ul class="ideas">
           <li><h4>Hue Washer</h4><p class="small">A playful, calming colour-mixing toy: you mix colours inside a washing machine drum and watch them blend. Made for restless hands and busy minds.</p></li>
           <li><h4>Camera preset</h4><p class="small">Photo adjustment with no AI. Light effects, exposure and presets only, applied to a photo or straight to the camera before the shot. It never edits the pixels of you or changes how you look.</p></li>
-          <li><h4>Text stickers</h4><p class="small">Idea, named only so far.</p></li>
-          <li><h4>Unhinged Emojis</h4><p class="small">Idea, named only so far.</p></li>
+          <li><h4>Sticker and emoji packs</h4><p class="small">Text stickers and emoji packs for mobile, from my creative side.</p></li>
         </ul>
       </article>
     </div>
