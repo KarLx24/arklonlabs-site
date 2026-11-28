@@ -358,18 +358,22 @@ main>section>.wrap{position:relative;z-index:1}
 .bg canvas{inset:0;width:100%;height:100%}
 .bg:not(.live) b{animation-play-state:paused!important}
 /* every chapter: a large darkened frame of the Kyvern film behind it, drifting, with its own light on top */
-.plate{inset:-8%;background-position:center;background-size:auto 150%;background-repeat:no-repeat;opacity:.9;animation:drift 34s ease-in-out infinite alternate}
-.plate.p-right{background-position:78% center;animation-duration:41s}
-.plate.p-left{background-position:22% center;animation-duration:29s;animation-direction:alternate-reverse}
-.plate.p-wide{background-size:auto 190%;animation-duration:47s}
-.shade{inset:0;background:linear-gradient(90deg,rgb(var(--gr)/.88) 0%,rgb(var(--gr)/.68) 48%,rgb(var(--gr)/.78) 100%),linear-gradient(180deg,rgb(var(--gr)/.55),rgb(var(--gr)/0) 26%,rgb(var(--gr)/0) 74%,rgb(var(--gr)/.6))}
-@keyframes drift{from{transform:scale(1) translate3d(-3%,-2%,0)}to{transform:scale(1.16) translate3d(3%,2%,0)}}
+.plate{inset:-10%;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1;filter:saturate(1.35) contrast(1.08) brightness(1.12);animation:drift 20s ease-in-out infinite alternate}
+.plate.p-right{background-position:78% center;animation-duration:24s}
+.plate.p-left{background-position:22% center;animation-duration:18s;animation-direction:alternate-reverse}
+.plate.p-wide{animation-duration:26s}
+.shade{inset:0;background:linear-gradient(180deg,rgb(4 9 13/.55),rgb(4 9 13/.08) 20%,rgb(4 9 13/.08) 80%,rgb(4 9 13/.6))}
+@keyframes drift{from{transform:scale(1.02) translate3d(-5%,-3%,0)}to{transform:scale(1.24) translate3d(5%,3%,0)}}
 main>section{--gr:4 9 13}
 #made,#wip,main>.contact{--gr:6 20 27}
 #next{--gr:17 33 45}
-#made .plate{opacity:.7}
-main>section>.wrap{text-shadow:0 1px 14px rgb(var(--gr)/.85)}
-main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text-shadow:none}
+main>section>.wrap>*{background:rgb(4 9 13/.84);padding:var(--s-6);border-radius:var(--r-2);box-shadow:0 0 0 1px rgb(228 232 231/.08),0 24px 60px -24px rgb(0 0 0/.8)}
+main>section>.wrap>.piece{padding-top:var(--s-6)}
+main>section>.wrap>#copylog:empty{display:none}
+@media (max-width:700px){main>section>.wrap>*{padding:var(--s-4)}}
+/* colour that shifts across the picture */
+.wash{inset:-20%;mix-blend-mode:soft-light;background:linear-gradient(115deg,rgba(255,179,107,.75),rgba(255,179,107,0) 38%,rgba(80,150,255,.55) 70%,rgba(255,120,60,.6));background-size:220% 220%;animation:wash 11s ease-in-out infinite alternate}
+@keyframes wash{from{background-position:0% 30%}to{background-position:100% 70%}}
 /* projector beams with drifting dust: Skills, Contact */
 .beam{left:-8%;top:-40%;width:95%;height:190%;transform-origin:0 12%;mix-blend-mode:screen;background:conic-gradient(from 96deg at 0 12%,rgba(255,179,107,0) 0deg,rgba(255,179,107,.5) 9deg,rgba(255,206,160,.22) 22deg,rgba(255,179,107,0) 38deg);animation:sway 13s ease-in-out infinite alternate}
 .beam.two{opacity:.6;animation-duration:19s;animation-direction:alternate-reverse;background:conic-gradient(from 112deg at 0 12%,rgba(255,179,107,0) 0deg,rgba(255,179,107,.34) 6deg,rgba(255,179,107,0) 20deg)}
@@ -383,7 +387,7 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 @keyframes reel{to{transform:translate3d(0,48px,0)}}
 /* amber light leaks that wander: Bench (and softly elsewhere) */
 .leaks{inset:-25%;mix-blend-mode:screen;background:radial-gradient(34% 40% at 16% 22%,rgba(255,179,107,.55),rgba(255,179,107,0) 70%),radial-gradient(30% 36% at 84% 76%,rgba(255,150,80,.42),rgba(255,150,80,0) 70%),radial-gradient(22% 26% at 62% 18%,rgba(255,206,160,.26),rgba(255,206,160,0) 70%);animation:leaks 17s ease-in-out infinite alternate}
-.leaks.soft{opacity:.55;animation-duration:25s}
+.leaks.soft{opacity:.8;animation-duration:14s}
 @keyframes leaks{from{transform:translate3d(-8%,-6%,0) rotate(-5deg)}to{transform:translate3d(9%,7%,0) rotate(6deg)}}
 /* a bar of light that crosses the Bench like a scanner */
 .sweep{top:-20%;bottom:-20%;left:0;width:34%;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(255,179,107,0),rgba(255,196,138,.22) 45%,rgba(255,240,220,.3) 50%,rgba(255,196,138,.22) 55%,rgba(255,179,107,0));animation:sweep 9s ease-in-out infinite}
@@ -398,7 +402,7 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 .ideas{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .ideas li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s-2) var(--s-4);padding:var(--s-3) 0;border-bottom:1px solid var(--line);align-items:baseline}
 .ideas p{color:var(--mist)}
-@media (max-width:700px){.reel{width:18px;background-size:10px 48px}.beam{width:160%}.plate{opacity:.8;background-size:auto 120%}.sweep{width:60%}.ideas li{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.reel{width:18px;background-size:10px 48px}.beam{width:160%}.sweep{width:60%}.ideas li{grid-template-columns:minmax(0,1fr)}}
 
 /* Kyvern chapter: what works, what changed, what is next */
 .kycols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-6) var(--s-7);margin-top:var(--s-7)}
@@ -511,7 +515,7 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 <main id="main">
 
 <section id="can">
-  <div class="bg" aria-hidden="true"><i><b class="plate p-right" style="background-image:url(media/frames/d/0040.webp)"></b><b class="shade"></b><b class="beam"></b><b class="beam two"></b><canvas class="dust"></canvas></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-right" style="background-image:url(media/frames/d/0040.webp)"></b><b class="wash"></b><b class="shade"></b><b class="beam"></b><b class="beam two"></b><canvas class="dust"></canvas></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Four things I'm good at</h2>
@@ -529,7 +533,7 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 </section>
 
 <section id="made">
-  <div class="bg" aria-hidden="true"><i><b class="plate p-wide" style="background-image:url(media/frames/d/0096.webp)"></b><b class="shade"></b><b class="leaks soft"></b><b class="reel reel-l"></b><b class="reel reel-r"></b></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-wide" style="background-image:url(reactor/draft/live4/backdrop.jpg)"></b><b class="wash"></b><b class="shade"></b><b class="leaks soft"></b><b class="reel reel-l"></b><b class="reel reel-r"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Built with an AI partner</h2>
@@ -678,7 +682,7 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 </section>
 
 <section id="next">
-  <div class="bg" aria-hidden="true"><i><b class="plate " style="background-image:url(media/frames/d/0118.webp)"></b><b class="shade"></b><b class="leaks soft"></b></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate " style="background-image:url(media/frames/d/0118.webp)"></b><b class="wash"></b><b class="shade"></b><b class="leaks soft"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Where this is heading</h2>
@@ -701,7 +705,7 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 </section>
 
 <section id="wip">
-  <div class="bg" aria-hidden="true"><i><b class="plate p-left" style="background-image:url(media/frames/d/0132.webp)"></b><b class="shade"></b><b class="leaks"></b><b class="sweep"></b></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-left" style="background-image:url(media/frames/d/0132.webp)"></b><b class="wash"></b><b class="shade"></b><b class="leaks"></b><b class="sweep"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>What's on the bench</h2>
@@ -723,7 +727,7 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 </section>
 
 <section id="cases">
-  <div class="bg" aria-hidden="true"><i><b class="plate p-right" style="background-image:url(media/frames/d/0064.webp)"></b><b class="shade"></b><b class="ticks"></b><b class="spot"></b></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-right" style="background-image:url(media/frames/d/0064.webp)"></b><b class="wash"></b><b class="shade"></b><b class="ticks"></b><b class="spot"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Where the detail comes from</h2>
@@ -740,7 +744,7 @@ main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text
 </section>
 
 <section id="contact" class="contact">
-  <div class="bg" aria-hidden="true"><i><b class="plate p-wide" style="background-image:url(media/frames/d/0147.webp)"></b><b class="shade"></b><b class="beam right"></b><b class="beam two right"></b><canvas class="dust"></canvas></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-wide" style="background-image:url(media/frames/d/0147.webp)"></b><b class="wash"></b><b class="shade"></b><b class="beam right"></b><b class="beam two right"></b><canvas class="dust"></canvas></i></div>
   <div class="wrap">
     <h2>Let's make AI ship.</h2>
     <p class="sub"><b>Contact.</b> Open to remote roles in AI automation, AI operations, AI content production, and AI training or data annotation.</p>
