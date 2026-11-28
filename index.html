@@ -600,6 +600,16 @@ main>section>.wrap{position:relative;z-index:1}
         </div>
       </div>
     </article>
+    <article class="piece" id="sentinelview">
+      <p class="meta small"><span class="state" style="--c:var(--ok)">Live</span><span>three.js</span><span>25 parts, 271 pieces</span></p>
+      <h3>Kyvern Sentinel</h3>
+      <figure class="shot live" id="sentinelStage" data-frame="https://kyvern.sentinel.arklonlabs.com/"><img src="media/sentinel-live.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The Kyvern Sentinel page: a black and gold winged robot standing guard, with a part list on the left and machinery readings on the right"><button class="btn livego" id="sentinelGo" type="button" hidden>Tap to play with the Sentinel</button></figure>
+      <p class="note small" id="sentinelHint" style="margin-top:var(--s-3)">A capture of the live page. The button opens the real thing.</p>
+      <div class="cols" style="margin-top:var(--s-5)">
+        <div class="cta" style="margin-top:0"><a class="btn" href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">Open the live Sentinel</a></div>
+        <p class="body">Kyvern's robot body, SN-01, live on his own page. Drag to turn him, scroll to zoom, press a part to look at it, and walk him with the WASD keys. He has five states, from standing guard to overdrive, wings that spread and stow, eight colour schemes, a full teardown and a guided tour.</p>
+      </div>
+    </article>
     <article class="piece" id="sentinel">
       <div class="cols">
         <div>
@@ -610,7 +620,7 @@ main>section>.wrap{position:relative;z-index:1}
       </div>
       <ul class="forms">
         <li><img src="media/form-reactor.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyvern's reactor in his app: a bright core inside a dark shell with crossed metal rings, against deep space"><p class="small"><span class="state" style="--c:var(--ok)">Default form</span></p><h4>Reactor</h4><p class="small">Kyvern's default form and the face of his app: a core inside rings that reacts while he listens, thinks and speaks. Captured from the running app.</p></li>
-        <li><img src="media/form-sentinel.webp" width="800" height="600" loading="lazy" decoding="async" alt="A black and gold winged robot with blue light strips, standing in a studio, seen from the front"><p class="small"><span class="state" style="--c:var(--ok)">Working</span></p><h4>Sentinel SN-01</h4><p class="small">His robot body. In his 3D viewer he walks, turns into a jet and stands in a robot city called Kybernox. The same Sentinel also lives on my PC's side screen, and he is moving to arklonlabs.com next. Blender render.</p></li>
+        <li><img src="media/form-sentinel.webp" width="800" height="600" loading="lazy" decoding="async" alt="The Kyvern Sentinel on his live page: a black and gold winged robot with blue-lit wing blades, standing on a ringed platform"><p class="small"><span class="state" style="--c:var(--ok)">Live</span></p><h4>Sentinel SN-01</h4><p class="small">His robot body, live on <a href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">his own page</a>. The same Sentinel also lives on my PC's side screen. Capture of the live page.</p></li>
         <li><img src="media/form-vehicle.webp" width="800" height="600" loading="lazy" decoding="async" alt="A low black car with open wheels, teal light rings and a glowing core behind the cockpit"><p class="small"><span class="state">Concept</span></p><h4>Vehicle form</h4><p class="small">A car form for the Sentinel. This is a concept picture only. Nothing of it is built yet.</p></li>
         <li><img src="media/form-strider.webp" width="800" height="600" loading="lazy" decoding="async" alt="A four-legged armoured robot, like a big cat, with a glowing core in its chest"><p class="small"><span class="state">Concept</span></p><h4>Strider</h4><p class="small">A four-legged form from the robot-mode concept round. Concept picture only.</p></li>
         <li><img src="media/form-wraith.webp" width="800" height="600" loading="lazy" decoding="async" alt="A heavy armoured robot built around a large glowing glass core"><p class="small"><span class="state">Concept</span></p><h4>Wraith</h4><p class="small">A heavier form built around the core, from the same concept round. Concept picture only.</p></li>
@@ -1025,6 +1035,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const r = spot.parentNode.getBoundingClientRect(); spot.classList.add('track');
     spot.style.transform = 'translate3d(' + (e.clientX - r.left - r.width / 2) + 'px,' + (e.clientY - r.top - r.height / 2) + 'px,0)';
   }, {passive: true});
+})();
+</script>
+<script>
+/* Sentinel: on the domain copy the live page runs in this window (the figure carries data-frame); elsewhere it stays a capture with a link */
+(() => {
+  const st = document.getElementById('sentinelStage'), url = st && st.dataset.frame; if (!url) return;
+  const go = document.getElementById('sentinelGo'), hint = document.getElementById('sentinelHint');
+  const coarse = matchMedia('(hover:none),(pointer:coarse)').matches, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let fr = null, hot = false, scrolling = false, t = 0;
+  const setHot = v => { if (hot === v) return; hot = v; st.classList.toggle('hot', v); if (coarse && fr) go.textContent = v ? 'Done' : 'Tap to play with the Sentinel'; };
+  const load = () => { if (fr) return; fr = document.createElement('iframe'); fr.title = 'Kyvern Sentinel interactive 3D viewer'; fr.allow = 'fullscreen';
+    fr.addEventListener('load', () => st.classList.add('on')); fr.src = url; st.insertBefore(fr, go); };
+  hint.textContent = coarse ? 'Live 3D. Tap the button, then drag to turn him and press a part.' : 'Live 3D. Drag to turn him, scroll to zoom, press a part, walk with WASD.';
+  if (coarse) go.hidden = false;
+  if (reduce) { go.hidden = false; go.textContent = 'Load the live Sentinel'; hint.textContent = 'A still is shown because your device asks for less motion. The button loads the live viewer.'; }
+  go.onclick = () => { if (!fr) { load(); if (!coarse) go.hidden = true; setHot(true); if (coarse) go.textContent = 'Done'; return; } setHot(!hot); };
+  if ('IntersectionObserver' in window) {
+    if (!reduce) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { load(); o.disconnect(); } }, {rootMargin: '400px 0px'}).observe(st);
+    new IntersectionObserver(es => { if (!es[0].isIntersecting) setHot(false); }).observe(st);
+  } else if (!reduce) load();
+  if (!coarse) { st.addEventListener('pointermove', () => { if (fr && !scrolling) setHot(true); }); st.addEventListener('pointerleave', () => setHot(false));
+    addEventListener('scroll', () => { setHot(false); scrolling = true; clearTimeout(t); t = setTimeout(() => { scrolling = false; }, 250); }, {passive: true}); }
 })();
 </script>
 </body>
