@@ -330,7 +330,7 @@ footer a{color:var(--mist)}
 .scr img.real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:var(--void)}
 .shot .cap{padding:var(--s-2) 0 0;background:var(--g,var(--void))}
 /* Kyvern's forms: one real picture per form */
-.forms{list-style:none;margin:var(--s-6) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-6) var(--s-5)}
+.forms{list-style:none;margin:var(--s-6) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-6) var(--s-5)}
 .forms li{display:grid;gap:var(--s-2);align-content:start}
 .forms img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-1);background:var(--black);margin-bottom:var(--s-2)}
 .forms p{color:var(--mist)}
@@ -343,9 +343,48 @@ main>section{padding-block:var(--s-10);border-top:1px solid var(--line);backgrou
 #next .klog,#next .ask{background:var(--void)}
 main>.contact{margin-top:0}
 main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-@media (max-width:1100px){.forms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1280px){.forms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:800px){.forms{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){main>section{padding-block:var(--s-9)}}
 @media (max-width:480px){.forms{grid-template-columns:minmax(0,1fr)}}
+
+/* moving grounds (Karl, 2026-11-28: "dont leave the background ... looking boring"). Each chapter has a stage the height of the
+   screen that stays put while the chapter scrolls over it. Only the stage in view moves; reduced motion keeps them still. */
+main>section{position:relative}
+main>section>.wrap{position:relative;z-index:1}
+.bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.bg>i{position:sticky;top:0;display:block;height:100vh;overflow:hidden}
+.bg b,.bg canvas{position:absolute;display:block}
+.bg canvas{inset:0;width:100%;height:100%}
+.bg:not(.live) b{animation-play-state:paused!important}
+/* projector beam with drifting dust: Skills, Contact */
+.beam{left:-8%;top:-40%;width:90%;height:190%;transform-origin:0 12%;background:conic-gradient(from 96deg at 0 12%,rgba(255,179,107,0) 0deg,rgba(255,179,107,.20) 10deg,rgba(255,196,138,.09) 24deg,rgba(255,179,107,0) 40deg);animation:sway 15s ease-in-out infinite alternate}
+.beam.right{left:auto;right:-8%;transform-origin:100% 12%;background:conic-gradient(from 224deg at 100% 12%,rgba(255,179,107,0) 0deg,rgba(255,196,138,.09) 16deg,rgba(255,179,107,.20) 30deg,rgba(255,179,107,0) 40deg);animation-name:sway-r}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+@keyframes sway-r{from{transform:rotate(6deg)}to{transform:rotate(-9deg)}}
+/* film running down both edges: Work */
+.reel{top:-96px;bottom:-96px;width:46px;background:linear-gradient(180deg,rgba(228,232,231,.16) 0 20px,rgba(228,232,231,0) 20px) center top/20px 48px repeat-y,rgba(228,232,231,.045);box-shadow:inset -1px 0 0 rgba(228,232,231,.12),inset 1px 0 0 rgba(228,232,231,.12);animation:reel 2.6s linear infinite}
+.reel-l{left:0}.reel-r{right:0;animation-direction:reverse}
+@keyframes reel{to{transform:translate3d(0,48px,0)}}
+/* amber light leaks that wander: Bench (and softly behind Work) */
+.leaks{inset:-25%;background:radial-gradient(34% 40% at 16% 22%,rgba(255,179,107,.26),rgba(255,179,107,0) 70%),radial-gradient(30% 36% at 84% 76%,rgba(255,179,107,.18),rgba(255,179,107,0) 70%),radial-gradient(22% 26% at 62% 18%,rgba(255,196,138,.10),rgba(255,196,138,0) 70%);animation:leaks 19s ease-in-out infinite alternate}
+.leaks.soft{opacity:.5;animation-duration:27s}
+@keyframes leaks{from{transform:translate3d(-7%,-5%,0) rotate(-4deg)}to{transform:translate3d(8%,6%,0) rotate(5deg)}}
+/* a frame of the Kyvern film, darkened, drifting slowly: Next */
+.plate{inset:-8%;background:url(media/frames/d/0118.webp) center/auto 150% no-repeat;opacity:.42;animation:drift 34s ease-in-out infinite alternate}
+.shade{inset:0;background:linear-gradient(90deg,rgba(17,33,45,.93) 0%,rgba(17,33,45,.72) 55%,rgba(17,33,45,.86) 100%),linear-gradient(180deg,rgba(17,33,45,.5),rgba(17,33,45,0) 30%,rgba(17,33,45,0) 70%,rgba(17,33,45,.6))}
+@keyframes drift{from{transform:scale(1) translate3d(-3%,-2%,0)}to{transform:scale(1.14) translate3d(3%,2%,0)}}
+/* a spotlight that follows the pointer over frame ticks: Experience */
+.ticks{inset:0;background:repeating-linear-gradient(90deg,rgba(228,232,231,.07) 0 1px,rgba(228,232,231,0) 1px 96px);-webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.15) 70%);mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.15) 70%)}
+.spot{inset:-40%;background:radial-gradient(22% 22% at 50% 50%,rgba(255,179,107,.24),rgba(255,179,107,0) 70%);animation:roam 24s ease-in-out infinite alternate}
+.spot.track{animation:none;transition:transform .5s var(--ease-out)}
+@keyframes roam{from{transform:translate3d(-24%,-14%,0)}50%{transform:translate3d(18%,6%,0)}to{transform:translate3d(-6%,16%,0)}}
+/* ideas list */
+.aimcol{display:grid;gap:var(--s-8);align-content:start}
+.ideas{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ideas li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s-2) var(--s-4);padding:var(--s-3) 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ideas p{color:var(--mist)}
+@media (max-width:700px){.reel{width:14px;background-size:8px 40px}.beam{width:150%}.plate{opacity:.34}.ideas li{grid-template-columns:minmax(0,1fr)}}
 
 /* hero entrance, once */
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
@@ -445,6 +484,7 @@ main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;o
 <main id="main">
 
 <section id="can">
+  <div class="bg" aria-hidden="true"><i><b class="beam"></b><canvas class="dust"></canvas></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Four things I'm good at</h2>
@@ -462,6 +502,7 @@ main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;o
 </section>
 
 <section id="made">
+  <div class="bg" aria-hidden="true"><i><b class="reel reel-l"></b><b class="reel reel-r"></b><b class="leaks soft"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Built with an AI partner</h2>
@@ -543,6 +584,7 @@ main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;o
 </section>
 
 <section id="next">
+  <div class="bg" aria-hidden="true"><i><b class="plate"></b><b class="shade"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Where this is heading</h2>
@@ -559,12 +601,24 @@ main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;o
         <div class="ask" id="askbox" hidden><p class="label">Kyvern needs your OK</p><p style="margin-top:var(--s-2)">Delete <b>old_renders/draft_03.mp4</b>? This can't be undone.</p><div class="cta" style="margin-top:var(--s-3)"><button class="btn primary" id="allow" type="button">Allow once</button><button class="btn" id="deny" type="button">Not now</button></div></div>
         <p class="klog" id="klog" aria-live="polite">Guardrail: browse freely. Delete, install or touch sensitive items only after a yes.</p>
       </article>
+      <div class="aimcol">
       <article class="aim">
         <p class="meta small"><span class="state">Idea stage</span><span>Proof of concept exists</span></p>
         <h3>Your pet as a cartoon character</h3>
         <p class="body">An app that turns anyone's pet photos into a consistent animated character. Bacon and Socks is my proof of concept: two real cats who look like themselves in every episode.</p>
         <ol class="flow small dim" aria-label="Pet photos become a character lock, which becomes an animated character"><li>Pet photos</li><li>Character lock</li><li>Animated character</li></ol>
       </article>
+      <article class="aim ideasbox">
+        <p class="meta small"><span class="state">Idea stage</span><span>Apps on my list</span></p>
+        <h3>More apps I want to build</h3>
+        <ul class="ideas">
+          <li><h4>Hue Washer</h4><p class="small">An ADHD entertainment app.</p></li>
+          <li><h4>Cam presets</h4><p class="small">Apply presets and edits to photos, or put light adjustments straight on the camera before taking the shot.</p></li>
+          <li><h4>Text stickers</h4><p class="small">Idea, named only so far.</p></li>
+          <li><h4>Unhinged Emojis</h4><p class="small">Idea, named only so far.</p></li>
+        </ul>
+      </article>
+      </div>
     </div>
 
     <article class="piece" id="sentinel">
@@ -573,19 +627,21 @@ main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;o
           <p class="meta small"><span>3D</span><span>Blender</span><span>three.js</span></p>
           <h3>Kyvern's forms</h3>
         </div>
-        <p class="body">Kyvern is one assistant with more than one body. These are the forms that exist in the project today, each shown with a real render, screenshot or concept picture, and each marked with its real state.</p>
+        <p class="body">Kyvern is one assistant with more than one body. The Reactor is his default form and the Sentinel is his working robot body. The rest are concepts, shown as concept pictures and marked that way.</p>
       </div>
       <ul class="forms">
-        <li><img src="media/form-reactor.webp" width="800" height="600" loading="lazy" decoding="async" alt="A glowing cracked core held inside crossed metal rings, against a starfield"><p class="small"><span class="state" style="--c:var(--ok)">In use</span></p><h4>Reactor core</h4><p class="small">Kyvern's face in his app: a core inside gimbal rings that reacts while he listens, thinks and speaks. Blender render of the standby state.</p></li>
-        <li><img src="media/form-sentinel.webp" width="800" height="600" loading="lazy" decoding="async" alt="A black and gold winged robot with blue light strips, standing in a studio, seen from the front"><p class="small"><span class="state" style="--c:var(--amber)">In development</span></p><h4>Sentinel SN-01</h4><p class="small">His robot body, built in Blender from a Python script. A browser viewer where he walks and turns into a jet exists too. The goal is the same as Bitsy: press a part and it opens up.</p></li>
-        <li><img src="media/form-side.webp" width="800" height="600" loading="lazy" decoding="async" alt="A small blocky winged robot with its parts floating apart, on a blue space backdrop"><p class="small"><span class="state" style="--c:var(--ok)">Live</span></p><h4>Side-screen Sentinel</h4><p class="small">A small Sentinel that lives on my PC's side screen. He walks, comes apart and rebuilds himself. Screenshot of the screen, mid-teardown.</p></li>
+        <li><img src="media/form-reactor.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyvern's reactor in his app: a bright core inside a dark shell with crossed metal rings, against deep space"><p class="small"><span class="state" style="--c:var(--ok)">Default form</span></p><h4>Reactor</h4><p class="small">Kyvern's default form and the face of his app: a core inside rings that reacts while he listens, thinks and speaks. Captured from the running app.</p></li>
+        <li><img src="media/form-sentinel.webp" width="800" height="600" loading="lazy" decoding="async" alt="A black and gold winged robot with blue light strips, standing in a studio, seen from the front"><p class="small"><span class="state" style="--c:var(--ok)">Working</span></p><h4>Sentinel SN-01</h4><p class="small">His robot body. In his 3D viewer he walks, turns into a jet and stands in a robot city called Kybernox. The same Sentinel also lives on my PC's side screen, and he is moving to arklonlabs.com next. Blender render.</p></li>
         <li><img src="media/form-vehicle.webp" width="800" height="600" loading="lazy" decoding="async" alt="A low black car with open wheels, teal light rings and a glowing core behind the cockpit"><p class="small"><span class="state">Concept</span></p><h4>Vehicle form</h4><p class="small">A car form for the Sentinel. This is a concept picture only. Nothing of it is built yet.</p></li>
+        <li><img src="media/form-strider.webp" width="800" height="600" loading="lazy" decoding="async" alt="A four-legged armoured robot, like a big cat, with a glowing core in its chest"><p class="small"><span class="state">Concept</span></p><h4>Strider</h4><p class="small">A four-legged form from the robot-mode concept round. Concept picture only.</p></li>
+        <li><img src="media/form-wraith.webp" width="800" height="600" loading="lazy" decoding="async" alt="A heavy armoured robot built around a large glowing glass core"><p class="small"><span class="state">Concept</span></p><h4>Wraith</h4><p class="small">A heavier form built around the core, from the same concept round. Concept picture only.</p></li>
       </ul>
     </article>
   </div>
 </section>
 
 <section id="wip">
+  <div class="bg" aria-hidden="true"><i><b class="leaks"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>What's on the bench</h2>
@@ -607,6 +663,7 @@ main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;o
 </section>
 
 <section id="cases">
+  <div class="bg" aria-hidden="true"><i><b class="ticks"></b><b class="spot"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Where the detail comes from</h2>
@@ -623,6 +680,7 @@ main::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;o
 </section>
 
 <section id="contact" class="contact">
+  <div class="bg" aria-hidden="true"><i><b class="beam right"></b><canvas class="dust"></canvas></i></div>
   <div class="wrap">
     <h2>Let's make AI ship.</h2>
     <p class="sub"><b>Contact.</b> Open to remote roles in AI automation, AI operations, AI content production, and AI training or data annotation.</p>
@@ -892,6 +950,45 @@ document.addEventListener('DOMContentLoaded', () => {
     st.addEventListener('pointerleave', () => setHot(false));
     addEventListener('scroll', () => { setHot(false); scrolling = true; clearTimeout(t); t = setTimeout(() => { scrolling = false; }, 250); }, { passive: true });
   }
+})();
+</script>
+<script>
+/* moving grounds: only the stage in view runs; dust is drawn on a small canvas; the spotlight follows a fine pointer */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stages = [...document.querySelectorAll('.bg')];
+  if (!stages.length) return;
+  const dust = new Map();
+  function seed(cv) {
+    const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5), n = r.width < 700 ? 28 : 70, ps = [];
+    cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d));
+    for (let i = 0; i < n; i++) ps.push({x: Math.random(), y: Math.random(), r: (.6 + Math.random() * 1.8) * d, vx: (Math.random() - .35) * .00022, vy: -(.00006 + Math.random() * .00022), a: .15 + Math.random() * .5, p: Math.random() * 6.28});
+    dust.set(cv, ps);
+  }
+  function paint(cv, t) {
+    const ps = dust.get(cv), c = cv.getContext('2d'); if (!ps) return;
+    c.clearRect(0, 0, cv.width, cv.height);
+    for (const p of ps) {
+      if (t) { p.x += p.vx * 16; p.y += p.vy * 16; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } if (p.x > 1.02) p.x = -.02; if (p.x < -.02) p.x = 1.02; }
+      c.globalAlpha = p.a * (.6 + .4 * Math.sin(p.p + t / 900));
+      c.fillStyle = '#FFD9B0'; c.beginPath(); c.arc(p.x * cv.width, p.y * cv.height, p.r, 0, 6.2832); c.fill();
+    }
+  }
+  const canvases = [...document.querySelectorAll('.bg canvas.dust')];
+  canvases.forEach(cv => { seed(cv); paint(cv, 0); });
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => canvases.forEach(cv => { seed(cv); paint(cv, 0); }), 200); });
+  if (reduce) return;
+  let running = false;
+  const loop = t => { let any = false; if (!document.hidden) for (const cv of canvases) if (cv.closest('.bg').classList.contains('live')) { paint(cv, t); any = true; } if (any) requestAnimationFrame(loop); else running = false; };
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)); kick(); }); stages.forEach(st => io.observe(st)); }
+  else { stages.forEach(st => st.classList.add('live')); kick(); }
+  document.addEventListener('visibilitychange', kick);
+  const spot = document.querySelector('.bg .spot'), sec = spot && spot.closest('section');
+  if (spot && matchMedia('(pointer: fine)').matches) sec.addEventListener('pointermove', e => {
+    const r = spot.parentNode.getBoundingClientRect(); spot.classList.add('track');
+    spot.style.transform = 'translate3d(' + (e.clientX - r.left - r.width / 2) + 'px,' + (e.clientY - r.top - r.height / 2) + 'px,0)';
+  }, {passive: true});
 })();
 </script>
 </body>
