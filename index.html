@@ -476,7 +476,7 @@ main>section>.wrap>#copylog:empty{display:none}
 .filmpiece .screen{border-radius:14px}
 /* glass frames round the live windows and the phone */
 .shot.live,.phone{border-radius:16px;box-shadow:0 0 0 1px rgb(255 255 255/.4),0 0 0 9px rgb(255 255 255/.07),0 0 0 10px rgb(255 255 255/.22),0 30px 60px -22px rgb(0 0 0/.9)}
-.shot.live{margin:calc(var(--s-5) + 10px) 10px 10px}
+.shot.live{margin:calc(var(--s-5) + 10px) 0 0}
 .phone{background:rgb(8 15 22/.6);border-color:rgb(255 255 255/.3);border-radius:34px}
 /* Exo 2: the name and section titles stay ExtraLight, smaller headings step up so they stay readable */
 .copy h1,.head h2,.contact h2{font-weight:200;letter-spacing:-.01em}
@@ -528,7 +528,6 @@ main>section>.wrap>#copylog:empty::before{content:none}
 @media (max-width:900px){.ideasbox .ideas{grid-template-columns:minmax(0,1fr)}}
 
 /* the nine steps as one stacked deck: one note in front, two peeking behind; scrolling moves through them */
-.decktrack{margin-top:var(--s-8)}
 .deckrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-8);align-items:center}
 .deckctl{display:flex;align-items:center;gap:var(--s-4);margin-top:var(--s-5)}
 .deckctl .label{min-width:7ch;text-align:center;color:var(--paper)}
@@ -547,6 +546,42 @@ main>section>.wrap>#copylog:empty::before{content:none}
   .deck .snote[data-p="1"]{transform:translate(11px,11px) scale(.97)}.deck .snote[data-p="2"]{transform:translate(22px,22px) scale(.94)}}
 #phoneApp{width:min(290px,100%)}#phoneApp .phone{width:100%}
 @media (prefers-reduced-motion:reduce){.deck .snote{transition:opacity .2s linear}.deck .snote[data-p="-1"]{transform:none}}
+.bnext{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-5) var(--s-7);margin-top:var(--s-7);padding-top:var(--s-6);border-top:1px solid rgb(255 255 255/.14)}
+.bnext h4{font-size:1.25rem;margin:0 0 var(--s-2)}.bnext p{max-width:60ch}
+@media (max-width:900px){.bnext{grid-template-columns:minmax(0,1fr)}}
+
+/* text under the live windows: starts at the window's left edge, one size, even gaps; the button sits at the right edge */
+.piece .shot.live+.note{margin-top:calc(var(--s-4) + 10px);font-size:.9375rem;line-height:1.5;color:var(--mist)}
+.cols.under{margin-top:var(--s-4);grid-template-columns:minmax(0,1fr) auto;gap:var(--s-4) var(--s-7);align-items:start}
+.cols.under .body{order:-1;max-width:72ch;margin-top:0;font-size:1.0625rem;line-height:1.6}
+.cols.under .cta{margin-top:0;justify-self:end}
+.kycols{margin-top:var(--s-6)}
+@media (max-width:900px){.cols.under{grid-template-columns:minmax(0,1fr)}.cols.under .cta{justify-self:stretch}}
+
+/* deck: the two cards behind show clearly */
+.deckrow{margin-top:var(--sp-panel)}
+.deck{margin:0 48px 48px 0}
+.deck .snote[data-p="1"]{transform:translate(22px,22px) scale(.95);filter:none;background:#222733}
+.deck .snote[data-p="2"]{transform:translate(44px,44px) scale(.9);filter:none;background:#2b313f}
+.deck .snote[data-p="1"],.deck .snote[data-p="2"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 0 0 5px #0b0b0c,0 0 0 6.5px rgba(255,255,255,.42),0 18px 36px -16px rgb(0 0 0/.9)}
+@media (max-width:900px){.deck{margin:0 30px 30px 0}.deck .snote[data-p="1"]{transform:translate(14px,14px) scale(.96)}.deck .snote[data-p="2"]{transform:translate(28px,28px) scale(.92)}}
+@media (max-width:560px){.deck{width:calc(100% - 30px);margin:0 30px 30px 0}}
+/* one spacing rhythm for the whole page (Karl, 2026-11-28): section gap, panel padding, gap between items */
+:root{--sp-sec:96px;--sp-panel:48px;--sp-item:24px}
+@media (max-width:1000px){:root{--sp-sec:72px;--sp-panel:32px;--sp-item:20px}}
+@media (max-width:700px){:root{--sp-sec:56px;--sp-panel:20px;--sp-item:16px}}
+main>section{padding-block:calc(var(--sp-sec)/2)!important}
+main>section:first-child{padding-top:var(--sp-sec)!important}
+main>section.contact{margin-top:0!important;padding-bottom:var(--sp-sec)!important}
+main>section>.wrap>*{padding:var(--sp-panel)!important;margin-top:0!important;margin-bottom:0!important}
+main>section>.wrap>*+*{margin-top:var(--sp-item)!important}
+main>section>.wrap>.piece{border-top:0}
+.piece h3{margin-top:var(--s-3)}
+.piece .shot.live{margin-top:calc(var(--sp-item) + 10px)}
+.kycols,.forms,.rows.chans{margin-top:var(--sp-panel)}
+.bnext{margin-top:var(--sp-panel);padding-top:var(--sp-panel)}
+.contact .lines,.contact .sub{max-width:none}
+.dock .filmcap,.filmpiece{padding:var(--sp-item) var(--sp-panel)}
 </style>
 </head>
 <body>
@@ -664,10 +699,16 @@ main>section>.wrap>#copylog:empty::before{content:none}
       <p class="meta small"><span class="state" style="--c:var(--ok)">Live demo</span><span>three.js</span><span>6 forms</span></p>
       <h3>Bitsy BT-8</h3>
       <figure class="shot live" id="bitsyStage"><img src="media/bitsy-cube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Bitsy BT-8, a white armoured robot cube, in its interactive 3D viewer with form and colour controls"><button class="btn livego" id="bitsyGo" type="button" hidden>Tap to play with Bitsy</button></figure>
-      <p class="note small" id="bitsyHint" style="margin-top:var(--s-3)">Live 3D. Drag to rotate, scroll to zoom, pick a form or a colour line.</p>
-      <div class="cols" style="margin-top:var(--s-5)">
-        <div class="cta" style="margin-top:0"><a class="btn" href="https://bitsy.arklonlabs.com/" target="_blank" rel="noopener">Open it full screen</a></div>
-        <p class="body">A robot companion that starts as an armoured cube and unfolds into six forms: Spider, Shark, Scorpion, Manta, Wasp and Piranha. Each form has clickable sections, a full teardown, colour lines and live info cards. I directed the design and built it with my AI companion. The Shark, Scorpion, Manta and cube are original. The Spider, Wasp and Piranha models and the film engine come from the open-source cutaway project (MIT).</p>
+      <p class="note small" id="bitsyHint" >Live 3D. Drag to rotate, scroll to zoom, pick a form or a colour line.</p>
+      <div class="cols under">
+        <div class="cta"><a class="btn" href="https://bitsy.arklonlabs.com/" target="_blank" rel="noopener">Open it full screen</a></div>
+        <p class="body">A robot companion that starts as an armoured cube and unfolds into six forms: Spider, Shark, Scorpion, Manta, Wasp and Piranha. Each form has clickable sections, a full teardown, colour lines and live info cards. I directed the design and built it with my AI companion.</p>
+      </div>
+      <div class="bnext">
+        <div><h4>Bitsy's own</h4>
+          <p class="small dim">The cube he starts as and its unfold, the Shark, Scorpion and Manta models, the live colour sweep and the controls. They are built on cutaway's part helpers and tour.</p></div>
+        <div><h4>From cutaway</h4>
+          <p class="small dim">The Spider, Wasp and Piranha models and the film runtime are from <a href="https://github.com/Nyxera0x/cutaway" target="_blank" rel="noopener">cutaway</a>, restyled for Bitsy. Open source under the MIT licence, copyright 2026 Nyxera0x and whaleyxbt.</p></div>
       </div>
     </article>
 
@@ -681,7 +722,7 @@ main>section>.wrap>#copylog:empty::before{content:none}
         <p class="body">A private assistant that runs on my own PC at about $0 per job. He is not a model I trained. He is the system I built around open models running in LM Studio: a guard of my own in front of the brain, a voice, eyes, hands on the PC and an app with his own face. A nightly improvement loop tests him and keeps only the changes that score at least as well.</p>
       </div>
       <figure class="shot live" id="reactorStage" data-txt="reactor/viewer.txt" data-base="reactor/" data-name="the Reactor"><img src="media/kyvern-app.webp" width="1600" height="670" loading="lazy" decoding="async" alt="Kyvern's app on an ultrawide screen: the Reactor in standby in the centre, system readings on the left, telemetry and app tray on the right"><button class="btn livego" id="reactorGo" type="button" hidden>Tap to play with the Reactor</button></figure>
-      <p class="note small" id="reactorHint" style="margin-top:var(--s-3)">Kyvern's own app on my PC, with the Reactor in standby. Screenshot, November 24, 2026.</p>
+      <p class="note small" id="reactorHint">Kyvern's own app on my PC, with the Reactor in standby. Screenshot, November 24, 2026.</p>
       <div class="kycols">
         <div>
           <h4>Works today</h4>
@@ -717,9 +758,9 @@ main>section>.wrap>#copylog:empty::before{content:none}
       <p class="meta small"><span class="state" style="--c:var(--ok)">Live</span><span>three.js</span><span>25 parts</span></p>
       <h3>Kyvern Sentinel</h3>
       <figure class="shot live" id="sentinelStage" data-frame="https://kyvern.sentinel.arklonlabs.com/" data-txt="sentinel/viewer.txt" data-base="sentinel/" data-name="the Sentinel"><img src="media/sentinel-live.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The Kyvern Sentinel page: a black and gold winged robot standing guard, with a part list on the left and machinery readings on the right"><button class="btn livego" id="sentinelGo" type="button" hidden>Tap to play with the Sentinel</button></figure>
-      <p class="note small" id="sentinelHint" style="margin-top:var(--s-3)">A capture of his page. The live viewer loads here in a moment.</p>
-      <div class="cols" style="margin-top:var(--s-5)">
-        <div class="cta" style="margin-top:0"><a class="btn" href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">Open him full screen</a></div>
+      <p class="note small" id="sentinelHint">A capture of his page. The live viewer loads here in a moment.</p>
+      <div class="cols under">
+        <div class="cta"><a class="btn" href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">Open him full screen</a></div>
         <p class="body">Kyvern's robot body, SN-01, live on his own page. Drag to turn him, scroll to zoom, press a part to look at it, and walk him with the WASD keys. He has five states, from standing guard to overdrive, wings that spread and stow, eight colour schemes, a full teardown and a guided tour.</p>
       </div>
     </article>
@@ -750,8 +791,8 @@ main>section>.wrap>#copylog:empty::before{content:none}
         <div class="row chan"><img class="chanpic" src="media/chan-yuna.webp" width="320" height="320" loading="lazy" decoding="async" alt="Yuna Mizuhara's channel picture: short dark hair with a blue sheen, a triangle hair clip and silver earrings"><span class="label">Virtual character / <br>2 a week</span><h4>Yuna Mizuhara</h4><p class="small">A virtual character with a locked look and a fixed voice, so she is the same person in every video.</p></div>
         <div class="row chan"><img class="chanpic" src="media/chan-bacon-socks.webp" width="320" height="320" loading="lazy" decoding="async" alt="The two real cats from the first Bacon and Socks episode cover: a grey tabby above, a black and white cat below"><span class="label">Pet characters / <br>2 a week</span><h4>Bacon and Socks</h4><p class="small">Two real cats turned into animated characters, built from photos and footage of the actual cats.</p></div>
       </div>
-      <div class="decktrack" id="decktrack"><div class="deckrow" id="deckrow">
-        <div class="decktext"><p class="label" id="striplabel">How one episode moves from idea to posted</p><p class="small stripintro">Nine steps, the same for every channel. The example is LW-01, The Rainbow Wiggle Song: four shots, 35 seconds, $8.40 to render. 18 of 50 episodes on the tracker are posted or scheduled.</p><div class="deckctl"><button class="rbtn" id="dprev" type="button" aria-label="Previous step">&#8592;</button><span class="label" id="dcount" aria-live="polite">I / IX</span><button class="rbtn" id="dnext" type="button" aria-label="Next step">&#8594;</button></div><p class="small deckhint" id="deckhint">Scroll, press the arrows or tap the cards.</p></div>
+      <div class="deckrow" id="deckrow">
+        <div class="decktext"><p class="label" id="striplabel">How one episode moves from idea to posted</p><p class="small stripintro">Nine steps, the same for every channel. The example is LW-01, The Rainbow Wiggle Song: four shots, 35 seconds, $8.40 to render. 18 of 50 episodes on the tracker are posted or scheduled.</p><div class="deckctl"><button class="rbtn" id="dprev" type="button" aria-label="Previous step">&#8592;</button><span class="label" id="dcount" aria-live="polite">I / IX</span><button class="rbtn" id="dnext" type="button" aria-label="Next step">&#8594;</button></div><p class="small deckhint" id="deckhint">Press the arrows, click a card or swipe.</p></div>
         <ol class="deck" id="deck" tabindex="0" aria-labelledby="striplabel">
         <li class="snote"><span class="num" aria-hidden="true">I</span><h4>Plan</h4><p class="small">One plan file per episode: up to six short shots, one small action each.</p><dl class="small"><div><dt>Tools</dt><dd>Claude Code, lint script</dd></div><div><dt>Out</dt><dd>plan.json, 4 shots for LW-01</dd></div></dl></li>
         <li class="snote"><span class="num" aria-hidden="true">II</span><h4>Lock</h4><p class="small">The channel's lock file goes word for word into every still prompt.</p><dl class="small"><div><dt>Tools</dt><dd>Lock files, reference stills</dd></div><div><dt>Out</dt><dd>The same faces every episode</dd></div></dl></li>
@@ -763,7 +804,7 @@ main>section>.wrap>#copylog:empty::before{content:none}
         <li class="snote"><span class="num" aria-hidden="true">VIII</span><h4>Post</h4><p class="small">I watch every final and schedule it myself.</p><dl class="small"><div><dt>Tools</dt><dd>Metricool</dd></div><div><dt>Out</dt><dd>Posted October 26, 2026</dd></div></dl></li>
         <li class="snote"><span class="num" aria-hidden="true">IX</span><h4>Learn</h4><p class="small">Numbers go in the tracker after seven days. Mistakes become rules.</p><dl class="small"><div><dt>Tools</dt><dd>Stats script, LESSONS.md</dd></div><div><dt>Out</dt><dd>It can't happen twice</dd></div></dl></li>
         </ol>
-      </div></div>
+      </div>
     </article>
   </div>
 </section>
@@ -831,7 +872,8 @@ main>section>.wrap>#copylog:empty::before{content:none}
     <p class="sub"><b>Contact.</b> Open to remote roles in AI automation, AI operations, AI content production, and AI training or data annotation.</p>
     <div class="lines">
       <div class="line"><a class="mail" id="email" href="mailto:karl@karlsalvador.com">karl@karlsalvador.com</a><button class="btn primary" id="copy" type="button">Copy email</button></div>
-      <div class="line"><span>linkedin.com/in/karl-s-6aa9b215b</span><a class="btn" href="https://www.linkedin.com/in/karl-s-6aa9b215b" target="_blank" rel="noopener">Open LinkedIn</a></div>
+      <div class="line"><span>linkedin.com/in/karl-s-6aa9b215b</span><a class="btn" href="https://www.linkedin.com/in/karl-s-6aa9b215b/" target="_blank" rel="noopener">Open LinkedIn</a></div>
+      <div class="line"><span>github.com/KarLx24</span><a class="btn" href="https://github.com/KarLx24" target="_blank" rel="noopener">Open GitHub</a></div>
     </div>
     <p class="small" id="copylog" aria-live="polite"></p>
   </div>
@@ -1036,25 +1078,22 @@ document.addEventListener('DOMContentLoaded', () => {
   (() => {
     const deck = $('deck'); if (!deck) return;
     const track = $('decktrack'), row = $('deckrow'), cards = [...deck.children], N = cards.length, ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
-    const prev = $('dprev'), next = $('dnext'), count = $('dcount'), hint = $('deckhint'), STEP = 80;
-    let cur = -1, pinned = false, top = 0;
-    const show = i => { i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return; cur = i;
-      cards.forEach((c, k) => { const p = k - i; c.dataset.p = p < -1 || p > 3 ? 'x' : String(p); });
-      count.textContent = ROMAN[i] + ' / ' + ROMAN[N - 1]; prev.disabled = i === 0; next.disabled = i === N - 1; };
-    const fromScroll = () => { if (!pinned) return; const r = track.getBoundingClientRect(); show(Math.round(Math.max(0, Math.min(1, (top - r.top) / ((N - 1) * STEP))) * (N - 1))); };
-    const go = i => { i = Math.max(0, Math.min(N - 1, i));
-      if (pinned) { const y = track.getBoundingClientRect().top + scrollY - top + i * STEP; scrollTo({top: y, behavior: reduce ? 'auto' : 'smooth'}); } else show(i); };
-    const layout = () => { pinned = !reduce && matchMedia('(min-width:901px)').matches && innerHeight >= 620;
-      if (pinned) { const h = row.offsetHeight; top = Math.max(88, Math.round((innerHeight - h) / 2)); row.style.position = 'sticky'; row.style.top = top + 'px'; track.style.height = h + (N - 1) * STEP + 'px'; hint.textContent = 'Scroll, press the arrows or click the cards.'; }
-      else { row.style.position = ''; row.style.top = ''; track.style.height = ''; hint.textContent = 'Swipe, press the arrows or tap the cards.'; }
-      if (pinned) fromScroll(); };
+    const prev = $('dprev'), next = $('dnext'), count = $('dcount');
+    let cur = -1, timer = 0, held = false, seen = false;
+    const show = i => { i = (i + N) % N; if (i === cur) return; cur = i;
+      cards.forEach((c, k) => { const p = (k - i + N) % N; c.dataset.p = p <= 2 ? String(p) : p === N - 1 ? '-1' : 'x'; });
+      count.textContent = ROMAN[i] + ' / ' + ROMAN[N - 1]; };
+    const go = i => { show(i); restart(); };
+    const restart = () => { clearInterval(timer); if (reduce) return; timer = setInterval(() => { if (!held && seen && !document.hidden) show(cur + 1); }, 4500); };
+    ['pointerenter', 'focusin'].forEach(ev => row.addEventListener(ev, () => { held = true; }));
+    ['pointerleave', 'focusout'].forEach(ev => row.addEventListener(ev, () => { held = false; }));
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }, {threshold: .5}).observe(deck); else seen = true;
     prev.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
-    cards.forEach((c, k) => c.addEventListener('click', () => go(k === cur ? (cur + 1) % N : k)));
+    cards.forEach((c, k) => c.addEventListener('click', () => go(k === cur ? cur + 1 : k)));
     deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(cur + 1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); } });
     let sx = null; deck.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true});
     deck.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); }, {passive: true});
-    show(0); layout(); addEventListener('scroll', fromScroll, {passive: true}); let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 150); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    show(0); restart();
   })();
 
   /* 03 Kyvern permission demo */
