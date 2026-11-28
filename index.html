@@ -520,12 +520,33 @@ main>section>.wrap>#copylog:empty::before{content:none}
 @media (max-width:1000px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.notes{grid-template-columns:minmax(0,1fr)}.snote{aspect-ratio:auto;min-height:300px;padding:var(--s-7) var(--s-5)}}
 /* screws on the phone too: they sit in its bezel corners */
-.phone{position:relative}
+.phone{position:relative}.scr{min-height:0;aspect-ratio:600/1308;padding:0;overflow:hidden;position:relative}
 .phone::before{content:"";position:absolute;inset:9px;z-index:3;pointer-events:none;
   --sc:radial-gradient(circle closest-side at 42% 38%,#fff 0,#f1f2f4 45%,rgba(60,66,74,.9) 88%,transparent 100%);
   background:var(--sc) 0 0/7px 7px no-repeat,var(--sc) 100% 0/7px 7px no-repeat,var(--sc) 0 100%/7px 7px no-repeat,var(--sc) 100% 100%/7px 7px no-repeat}
 .ideasbox .ideas{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s-7)}.ideasbox .ideas li{grid-template-columns:minmax(0,1fr);align-content:start}
 @media (max-width:900px){.ideasbox .ideas{grid-template-columns:minmax(0,1fr)}}
+
+/* the nine steps as one stacked deck: one note in front, two peeking behind; scrolling moves through them */
+.decktrack{margin-top:var(--s-8)}
+.deckrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-8);align-items:center}
+.deckctl{display:flex;align-items:center;gap:var(--s-4);margin-top:var(--s-5)}
+.deckctl .label{min-width:7ch;text-align:center;color:var(--paper)}
+.deckhint{color:var(--slate);margin-top:var(--s-3)}
+.deck{list-style:none;margin:0 34px 34px 0;padding:0;position:relative;width:min(400px,calc(100vw - 2*var(--pad) - 2*var(--s-6) - 40px));aspect-ratio:1/1;outline-offset:8px}
+.deck .snote{position:absolute;inset:0;aspect-ratio:auto;min-height:0;cursor:pointer;transition:transform .5s var(--ease-out),opacity .4s linear,filter .4s linear;will-change:transform}
+.deck .snote[data-p="0"]{transform:none;opacity:1;z-index:5}
+.deck .snote[data-p="1"]{transform:translate(17px,17px) scale(.965);filter:brightness(.72);z-index:4}
+.deck .snote[data-p="2"]{transform:translate(34px,34px) scale(.93);filter:brightness(.5);z-index:3}
+.deck .snote[data-p="3"]{transform:translate(42px,42px) scale(.9);opacity:0;z-index:2;pointer-events:none}
+.deck .snote[data-p="-1"]{transform:translate(-30px,-70px) rotate(-5deg) scale(1.02);opacity:0;z-index:6;pointer-events:none}
+.deck .snote[data-p="x"]{opacity:0;pointer-events:none;z-index:1}
+@media (max-width:900px){.deckrow{grid-template-columns:minmax(0,1fr);gap:var(--s-5)}.deck{justify-self:center;margin:0 28px 28px 0}
+  .deck .snote[data-p="1"]{transform:translate(12px,12px) scale(.97)}.deck .snote[data-p="2"]{transform:translate(24px,24px) scale(.94)}}
+@media (max-width:560px){.deck{width:calc(100% - 22px);aspect-ratio:1/1.12;margin:0 22px 22px 0;justify-self:start}.deck .snote{padding:var(--s-6) var(--s-4);gap:6px}.deck .snote h4{font-size:1.375rem}
+  .deck .snote[data-p="1"]{transform:translate(11px,11px) scale(.97)}.deck .snote[data-p="2"]{transform:translate(22px,22px) scale(.94)}}
+#phoneApp{width:min(290px,100%)}#phoneApp .phone{width:100%}
+@media (prefers-reduced-motion:reduce){.deck .snote{transition:opacity .2s linear}.deck .snote[data-p="-1"]{transform:none}}
 </style>
 </head>
 <body>
@@ -635,7 +656,7 @@ main>section>.wrap>#copylog:empty::before{content:none}
       </div>
       <div class="pixside">
         <div id="phoneApp"></div>
-        <p class="note small" id="phoneNote" aria-live="polite">Real screens from the app, as submitted to the App Store.</p>
+        <p class="note small" id="phoneNote" aria-live="polite">Real screen from the app, as submitted to the App Store.</p>
       </div>
     </article>
 
@@ -729,8 +750,9 @@ main>section>.wrap>#copylog:empty::before{content:none}
         <div class="row chan"><img class="chanpic" src="media/chan-yuna.webp" width="320" height="320" loading="lazy" decoding="async" alt="Yuna Mizuhara's channel picture: short dark hair with a blue sheen, a triangle hair clip and silver earrings"><span class="label">Virtual character / <br>2 a week</span><h4>Yuna Mizuhara</h4><p class="small">A virtual character with a locked look and a fixed voice, so she is the same person in every video.</p></div>
         <div class="row chan"><img class="chanpic" src="media/chan-bacon-socks.webp" width="320" height="320" loading="lazy" decoding="async" alt="The two real cats from the first Bacon and Socks episode cover: a grey tabby above, a black and white cat below"><span class="label">Pet characters / <br>2 a week</span><h4>Bacon and Socks</h4><p class="small">Two real cats turned into animated characters, built from photos and footage of the actual cats.</p></div>
       </div>
-      <div class="striphead"><div><p class="label" id="striplabel">How one episode moves from idea to posted</p><p class="small stripintro">Nine steps, the same for every channel. The example is LW-01, The Rainbow Wiggle Song: four shots, 35 seconds, $8.40 to render. 18 of 50 episodes on the tracker are posted or scheduled.</p></div></div>
-      <ol class="notes" aria-labelledby="striplabel">
+      <div class="decktrack" id="decktrack"><div class="deckrow" id="deckrow">
+        <div class="decktext"><p class="label" id="striplabel">How one episode moves from idea to posted</p><p class="small stripintro">Nine steps, the same for every channel. The example is LW-01, The Rainbow Wiggle Song: four shots, 35 seconds, $8.40 to render. 18 of 50 episodes on the tracker are posted or scheduled.</p><div class="deckctl"><button class="rbtn" id="dprev" type="button" aria-label="Previous step">&#8592;</button><span class="label" id="dcount" aria-live="polite">I / IX</span><button class="rbtn" id="dnext" type="button" aria-label="Next step">&#8594;</button></div><p class="small deckhint" id="deckhint">Scroll, press the arrows or tap the cards.</p></div>
+        <ol class="deck" id="deck" tabindex="0" aria-labelledby="striplabel">
         <li class="snote"><span class="num" aria-hidden="true">I</span><h4>Plan</h4><p class="small">One plan file per episode: up to six short shots, one small action each.</p><dl class="small"><div><dt>Tools</dt><dd>Claude Code, lint script</dd></div><div><dt>Out</dt><dd>plan.json, 4 shots for LW-01</dd></div></dl></li>
         <li class="snote"><span class="num" aria-hidden="true">II</span><h4>Lock</h4><p class="small">The channel's lock file goes word for word into every still prompt.</p><dl class="small"><div><dt>Tools</dt><dd>Lock files, reference stills</dd></div><div><dt>Out</dt><dd>The same faces every episode</dd></div></dl></li>
         <li class="snote"><span class="num" aria-hidden="true">III</span><h4>Stills</h4><p class="small">The first frame of each shot is made as a still, at no cash cost.</p><dl class="small"><div><dt>Tools</dt><dd>ComfyUI</dd></div><div><dt>Out</dt><dd>4 stills for LW-01</dd></div></dl></li>
@@ -740,7 +762,8 @@ main>section>.wrap>#copylog:empty::before{content:none}
         <li class="snote"><span class="num" aria-hidden="true">VII</span><h4>Assemble</h4><p class="small">Clips are cut to 1080 by 1920, music ducked, captions added.</p><dl class="small"><div><dt>Tools</dt><dd>ffmpeg, faster-whisper</dd></div><div><dt>Out</dt><dd>One finished vertical video</dd></div></dl></li>
         <li class="snote"><span class="num" aria-hidden="true">VIII</span><h4>Post</h4><p class="small">I watch every final and schedule it myself.</p><dl class="small"><div><dt>Tools</dt><dd>Metricool</dd></div><div><dt>Out</dt><dd>Posted October 26, 2026</dd></div></dl></li>
         <li class="snote"><span class="num" aria-hidden="true">IX</span><h4>Learn</h4><p class="small">Numbers go in the tracker after seven days. Mistakes become rules.</p><dl class="small"><div><dt>Tools</dt><dd>Stats script, LESSONS.md</dd></div><div><dt>Out</dt><dd>It can't happen twice</dd></div></dl></li>
-      </ol>
+        </ol>
+      </div></div>
     </article>
   </div>
 </section>
@@ -984,43 +1007,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* 02 Pixtective: the flow runs when a verdict is pressed */
   const VERD = [
-    {v: 'Confirmed AI', c: 'var(--bad)', why: 'A signed label on this photo says it was made with AI.', src: 'threads.com/…/post/sample-1', hue: [18, 330], by: 'Signed label'},
-    {real: 'likely', alt: 'Pixtective result screen: Likely AI, AI score 99 out of 100, with what the scan found', v: 'Likely AI', c: 'var(--amber)', why: 'No label found. The detector sees strong signs of AI.', src: 'instagram.com/p/sample-2', hue: [36, 280], by: 'Detector'},
-    {real: 'nosigns', alt: 'Pixtective result screen: No signs of AI, AI score 0 out of 100, with what the scan found', v: 'No signs of AI', c: 'var(--ok)', why: 'No AI label, and the detector found no signs of AI.', src: 'x.com/…/status/sample-3', hue: [150, 200], by: 'Detector'},
-    {v: "Can't tell", c: 'var(--mist)', why: 'The photo is too small or too compressed to judge fairly.', src: 'threads.com/…/post/sample-4', hue: [210, 220], by: 'Detector'}
+    {real: 'confirmed', made: true, alt: 'Pixtective result screen: Confirmed AI. Its Content Credentials say it was made with AI', v: 'Confirmed AI', c: 'var(--bad)'},
+    {real: 'likely', alt: 'Pixtective result screen: Likely AI, AI score 99 out of 100, with what the scan found', v: 'Likely AI', c: 'var(--amber)'},
+    {real: 'nosigns', alt: 'Pixtective result screen: No signs of AI, AI score 0 out of 100, with what the scan found', v: 'No signs of AI', c: 'var(--ok)'},
+    {real: 'canttell', made: true, alt: 'Pixtective result screen: Can’t tell, AI score 48 out of 100, mixed signals', v: "Can't tell", c: 'var(--mist)'}
   ];
   const root = $('phoneApp');
-  root.innerHTML = '<div class="phone"><div class="scr"><div class="pbar">Pixtective<small>check a post</small></div><div class="plink"></div><div class="pimg" role="img" aria-label="Sample photo, drawn as coloured blocks"></div><div class="psteps"><span>Label</span><span>Detector</span><span>Answer</span></div><div class="pverd" aria-live="polite"><strong></strong><small></small></div><img class="real" alt="" hidden></div></div>';
-  const link = root.querySelector('.plink'), img = root.querySelector('.pimg'), steps = [...root.querySelectorAll('.psteps span')], box = root.querySelector('.pverd'), vt = box.querySelector('strong'), vs = box.querySelector('small');
+  root.innerHTML = '<div class="phone"><div class="scr"><img class="real" alt=""></div></div>';
   const real = root.querySelector('img.real'), pnote = $('phoneNote');
-  const showReal = (n, alt) => { real.src = 'media/pix-' + n + '.webp'; real.alt = alt; real.hidden = false; };
+  const showReal = (n, alt) => { real.src = 'media/pix-' + n + '.webp'; real.alt = alt; };
   let timers = [];
   const later = (f, ms) => timers.push(setTimeout(f, ms));
-  function paint(s) { let h = ''; for (let i = 0; i < 64; i++) { const r = i >> 3, c = i & 7, d = Math.hypot(r - 3.2, c - 3.6), hue = d < 2.6 ? s.hue[0] : s.hue[1], l = d < 2.6 ? 62 - d * 8 : 22 + ((r * 7 + c * 13) % 5) * 4; h += '<i style="background:hsl(' + (hue + ((r * 3 + c * 5) % 4) * 4) + ' 55% ' + l + '%)"></i>'; } img.innerHTML = h; }
-  function setStep(n) { steps.forEach((s, i) => { s.className = i < n ? 'done' : i === n ? 'on' : ''; }); }
-  function finish(s) { img.classList.remove('scan'); setStep(3); steps[2].className = 'on'; box.style.setProperty('--vc', s.c); box.classList.add('show'); vt.textContent = s.v; vs.textContent = s.why; }
   function run(i, instant) { timers.forEach(clearTimeout); timers = []; const s = VERD[i];
-    /* two answers have real App Store screens; the other two stay drawn, and the note under the phone says which is which */
-    pnote.textContent = s.real ? 'Real screens from the app, as submitted to the App Store.' : 'Illustration of this answer with a sample post. It is not a real screen or a live result.';
-    if (s.real) { if (instant || reduce) { showReal(s.real, s.alt); return; }
-      showReal('home', 'Pixtective home screen: Is this photo real? with a box to paste a post link');
-      later(() => showReal('checking', 'Pixtective checking a post: grabbing the image, Content Credentials, AI tags, pixel scan'), 1100);
-      later(() => showReal(s.real, s.alt), 2900); return; }
-    real.hidden = true; paint(s);
-    if (instant || reduce) { link.textContent = s.src; finish(s); return; }
-    box.classList.remove('show'); box.style.setProperty('--vc', 'var(--mist)'); vt.textContent = 'Checking…'; vs.textContent = 'Reading the photo from the post.'; setStep(-1); link.textContent = '';
-    [...s.src].forEach((ch, k) => later(() => link.textContent += ch, k * 22));
-    const t0 = s.src.length * 22 + 250;
-    later(() => { img.classList.add('scan'); setStep(0); vs.textContent = 'Looking for a signed label.'; }, t0);
-    const t1 = t0 + (s.by === 'Signed label' ? 1500 : 1100);
-    if (s.by === 'Detector') later(() => { setStep(1); vs.textContent = 'No label. Running the detector.'; }, t1);
-    later(() => finish(s), t1 + (s.by === 'Detector' ? 1500 : 0)); }
+    /* two answers are real App Store screens; the other two are drawn from the app's own layout, and the note says which */
+    pnote.textContent = s.made ? "Rendered from the app's design." : 'Real screen from the app, as submitted to the App Store.';
+    if (instant || reduce) { showReal(s.real, s.alt); return; }
+    showReal('home', 'Pixtective home screen: Is this photo real? with a box to paste a post link');
+    later(() => showReal('checking', 'Pixtective checking a post: grabbing the image, Content Credentials, AI tags, pixel scan'), 1100);
+    later(() => showReal(s.real, s.alt), 2900); }
   const verds = $('verds');
-  VERD.forEach((s, i) => { const b = el('button', '', s.v), sp = el('span', '', s.real ? 'Real screen' : 'Illustration'); b.type = 'button'; b.style.setProperty('--c', s.c); b.setAttribute('aria-pressed', i === 1); b.append(sp);
+  VERD.forEach((s, i) => { const b = el('button', '', s.v), sp = el('span', '', s.made ? 'Rendered' : 'Real screen'); b.type = 'button'; b.style.setProperty('--c', s.c); b.setAttribute('aria-pressed', i === 1); b.append(sp);
     b.onclick = () => { [...verds.children].forEach((o, j) => o.setAttribute('aria-pressed', j === i)); run(i); }; verds.append(b); });
   run(1, true);
 
   /* 02 Larkworks: the strip moves when an arrow is pressed */
+
+  /* episode deck: scroll, arrows, keys, taps and swipes all move the same counter */
+  (() => {
+    const deck = $('deck'); if (!deck) return;
+    const track = $('decktrack'), row = $('deckrow'), cards = [...deck.children], N = cards.length, ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+    const prev = $('dprev'), next = $('dnext'), count = $('dcount'), hint = $('deckhint'), STEP = 80;
+    let cur = -1, pinned = false, top = 0;
+    const show = i => { i = Math.max(0, Math.min(N - 1, i)); if (i === cur) return; cur = i;
+      cards.forEach((c, k) => { const p = k - i; c.dataset.p = p < -1 || p > 3 ? 'x' : String(p); });
+      count.textContent = ROMAN[i] + ' / ' + ROMAN[N - 1]; prev.disabled = i === 0; next.disabled = i === N - 1; };
+    const fromScroll = () => { if (!pinned) return; const r = track.getBoundingClientRect(); show(Math.round(Math.max(0, Math.min(1, (top - r.top) / ((N - 1) * STEP))) * (N - 1))); };
+    const go = i => { i = Math.max(0, Math.min(N - 1, i));
+      if (pinned) { const y = track.getBoundingClientRect().top + scrollY - top + i * STEP; scrollTo({top: y, behavior: reduce ? 'auto' : 'smooth'}); } else show(i); };
+    const layout = () => { pinned = !reduce && matchMedia('(min-width:901px)').matches && innerHeight >= 620;
+      if (pinned) { const h = row.offsetHeight; top = Math.max(88, Math.round((innerHeight - h) / 2)); row.style.position = 'sticky'; row.style.top = top + 'px'; track.style.height = h + (N - 1) * STEP + 'px'; hint.textContent = 'Scroll, press the arrows or click the cards.'; }
+      else { row.style.position = ''; row.style.top = ''; track.style.height = ''; hint.textContent = 'Swipe, press the arrows or tap the cards.'; }
+      if (pinned) fromScroll(); };
+    prev.onclick = () => go(cur - 1); next.onclick = () => go(cur + 1);
+    cards.forEach((c, k) => c.addEventListener('click', () => go(k === cur ? (cur + 1) % N : k)));
+    deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); go(cur + 1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(cur - 1); } });
+    let sx = null; deck.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true});
+    deck.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); }, {passive: true});
+    show(0); layout(); addEventListener('scroll', fromScroll, {passive: true}); let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  })();
+
   /* 03 Kyvern permission demo */
   const ask = $('askbox'), log = $('klog');
   $('ask1').onclick = () => { ask.hidden = false; log.textContent = '> request: delete old_renders/draft_03.mp4, paused for permission'; $('allow').focus(); };
