@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kyvern Reactor</title>
+<style>
+/* Kyvern's Reactor, running outside his app. The face code (liveface.js) and its rendered layers (draft/live4/) are the app's own,
+   copied from kyvern-ui\web. This page only gives it a canvas, a clock and state buttons. No microphone, no backend. */
+html,body{margin:0;height:100%;background:#000;color:#EDEDED;font:500 13px/1.2 system-ui,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:calc(100% - 20px);padding:8px;border-radius:14px;background:rgba(20,20,20,.86);border:1px solid #2A2A2A}
+#bar span{align-self:center;padding:0 6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#A1A1A1}
+#bar button{font:inherit;color:#EDEDED;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #2A2A2A;background:#141414;cursor:pointer}
+#bar button:hover{background:#1F1F1F}
+#bar button[aria-pressed="true"]{background:#1F1F1F;border-color:#EDEDED;box-shadow:inset 0 0 0 1px #EDEDED}
+#bar button:focus-visible{outline:2px solid #EDEDED;outline-offset:2px}
+#note{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);padding:12px 16px;border-radius:12px;background:rgba(20,20,20,.9);border:1px solid #2A2A2A;color:#A1A1A1;text-align:center;max-width:80vw}
+@media (max-width:520px){#bar{bottom:8px;gap:4px;padding:6px}#bar button{padding:0 9px;font-size:12px}#bar span{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Kyvern's Reactor: a glowing core inside a dark shell with crossed chrome rings"></canvas>
+<p id="note">Starting the Reactor…</p>
+<div id="bar" role="group" aria-label="Reactor state">
+  <span>State</span>
+  <button type="button" data-p="standby" aria-pressed="true">Standby</button>
+  <button type="button" data-p="listening" aria-pressed="false">Listening</button>
+  <button type="button" data-p="thinking" aria-pressed="false">Thinking</button>
+  <button type="button" data-p="tool" aria-pressed="false">Working</button>
+  <button type="button" data-p="speaking" aria-pressed="false">Speaking</button>
+  <button type="button" data-p="diagnostics" aria-pressed="false">Open up</button>
+</div>
+<script src="liveface.js"></script>
+<script>
+(() => {
+  const cv = document.getElementById('c'), cx = cv.getContext('2d'), note = document.getElementById('note');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let phase = 'standby', last = 0, W = 0, H = 0, t = 0;
+  function size() { const d = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.5); W = cv.width = Math.round(innerWidth * d); H = cv.height = Math.round(innerHeight * d); }
+  addEventListener('resize', size); size();
+  document.querySelectorAll('#bar button').forEach(b => b.onclick = () => { phase = b.dataset.p;
+    document.querySelectorAll('#bar button').forEach(o => o.setAttribute('aria-pressed', o === b)); });
+  /* the app feeds the face a live voice level; here a made-up level stands in while "Speaking" or "Listening" is chosen */
+  const level = () => (phase === 'speaking' || phase === 'listening') ? Math.max(0, .45 + .35 * Math.sin(t * 9.1) + .2 * Math.sin(t * 23.7 + 1.3)) : 0;
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; t += dt;
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+    try { window.KXLive.draw(cx, {left: 0, top: 0, W: W, H: H}, dt, phase, level()); } catch (e) { note.hidden = false; note.textContent = 'The Reactor could not draw here.'; return; }
+    if (!document.hidden) requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(frame); } });
+  if (!window.KXLive) { note.textContent = 'The Reactor could not start here.'; return; }
+  window.KXLive.ready.then(ok => { if (!ok) { note.textContent = 'The Reactor could not load its layers here.'; return; }
+    note.hidden = true; if (reduce) { frame(performance.now()); return; } last = performance.now(); requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>

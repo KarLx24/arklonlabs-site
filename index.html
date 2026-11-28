@@ -357,34 +357,48 @@ main>section>.wrap{position:relative;z-index:1}
 .bg b,.bg canvas{position:absolute;display:block}
 .bg canvas{inset:0;width:100%;height:100%}
 .bg:not(.live) b{animation-play-state:paused!important}
-/* projector beam with drifting dust: Skills, Contact */
-.beam{left:-8%;top:-40%;width:90%;height:190%;transform-origin:0 12%;background:conic-gradient(from 96deg at 0 12%,rgba(255,179,107,0) 0deg,rgba(255,179,107,.20) 10deg,rgba(255,196,138,.09) 24deg,rgba(255,179,107,0) 40deg);animation:sway 15s ease-in-out infinite alternate}
-.beam.right{left:auto;right:-8%;transform-origin:100% 12%;background:conic-gradient(from 224deg at 100% 12%,rgba(255,179,107,0) 0deg,rgba(255,196,138,.09) 16deg,rgba(255,179,107,.20) 30deg,rgba(255,179,107,0) 40deg);animation-name:sway-r}
-@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
-@keyframes sway-r{from{transform:rotate(6deg)}to{transform:rotate(-9deg)}}
+/* every chapter: a large darkened frame of the Kyvern film behind it, drifting, with its own light on top */
+.plate{inset:-8%;background-position:center;background-size:auto 150%;background-repeat:no-repeat;opacity:.9;animation:drift 34s ease-in-out infinite alternate}
+.plate.p-right{background-position:78% center;animation-duration:41s}
+.plate.p-left{background-position:22% center;animation-duration:29s;animation-direction:alternate-reverse}
+.plate.p-wide{background-size:auto 190%;animation-duration:47s}
+.shade{inset:0;background:linear-gradient(90deg,rgb(var(--gr)/.88) 0%,rgb(var(--gr)/.68) 48%,rgb(var(--gr)/.78) 100%),linear-gradient(180deg,rgb(var(--gr)/.55),rgb(var(--gr)/0) 26%,rgb(var(--gr)/0) 74%,rgb(var(--gr)/.6))}
+@keyframes drift{from{transform:scale(1) translate3d(-3%,-2%,0)}to{transform:scale(1.16) translate3d(3%,2%,0)}}
+main>section{--gr:4 9 13}
+#made,#wip,main>.contact{--gr:6 20 27}
+#next{--gr:17 33 45}
+#made .plate{opacity:.7}
+main>section>.wrap{text-shadow:0 1px 14px rgb(var(--gr)/.85)}
+main>section>.wrap .btn,main>section>.wrap .phone,main>section>.wrap figure{text-shadow:none}
+/* projector beams with drifting dust: Skills, Contact */
+.beam{left:-8%;top:-40%;width:95%;height:190%;transform-origin:0 12%;mix-blend-mode:screen;background:conic-gradient(from 96deg at 0 12%,rgba(255,179,107,0) 0deg,rgba(255,179,107,.5) 9deg,rgba(255,206,160,.22) 22deg,rgba(255,179,107,0) 38deg);animation:sway 13s ease-in-out infinite alternate}
+.beam.two{opacity:.6;animation-duration:19s;animation-direction:alternate-reverse;background:conic-gradient(from 112deg at 0 12%,rgba(255,179,107,0) 0deg,rgba(255,179,107,.34) 6deg,rgba(255,179,107,0) 20deg)}
+.beam.right{left:auto;right:-8%;transform-origin:100% 12%;background:conic-gradient(from 226deg at 100% 12%,rgba(255,179,107,0) 0deg,rgba(255,206,160,.22) 16deg,rgba(255,179,107,.5) 29deg,rgba(255,179,107,0) 38deg);animation-name:sway-r}
+.beam.two.right{background:conic-gradient(from 228deg at 100% 12%,rgba(255,179,107,0) 0deg,rgba(255,179,107,.34) 14deg,rgba(255,179,107,0) 20deg)}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(11deg)}}
+@keyframes sway-r{from{transform:rotate(7deg)}to{transform:rotate(-11deg)}}
 /* film running down both edges: Work */
-.reel{top:-96px;bottom:-96px;width:46px;background:linear-gradient(180deg,rgba(228,232,231,.16) 0 20px,rgba(228,232,231,0) 20px) center top/20px 48px repeat-y,rgba(228,232,231,.045);box-shadow:inset -1px 0 0 rgba(228,232,231,.12),inset 1px 0 0 rgba(228,232,231,.12);animation:reel 2.6s linear infinite}
+.reel{top:-96px;bottom:-96px;width:64px;background:linear-gradient(180deg,rgba(228,232,231,.42) 0 22px,rgba(228,232,231,0) 22px) center top/26px 48px repeat-y,rgba(4,9,13,.82);box-shadow:inset -1px 0 0 rgba(255,179,107,.5),inset 1px 0 0 rgba(255,179,107,.5),0 0 40px rgba(255,179,107,.12);animation:reel 1.9s linear infinite}
 .reel-l{left:0}.reel-r{right:0;animation-direction:reverse}
 @keyframes reel{to{transform:translate3d(0,48px,0)}}
-/* amber light leaks that wander: Bench (and softly behind Work) */
-.leaks{inset:-25%;background:radial-gradient(34% 40% at 16% 22%,rgba(255,179,107,.26),rgba(255,179,107,0) 70%),radial-gradient(30% 36% at 84% 76%,rgba(255,179,107,.18),rgba(255,179,107,0) 70%),radial-gradient(22% 26% at 62% 18%,rgba(255,196,138,.10),rgba(255,196,138,0) 70%);animation:leaks 19s ease-in-out infinite alternate}
-.leaks.soft{opacity:.5;animation-duration:27s}
-@keyframes leaks{from{transform:translate3d(-7%,-5%,0) rotate(-4deg)}to{transform:translate3d(8%,6%,0) rotate(5deg)}}
-/* a frame of the Kyvern film, darkened, drifting slowly: Next */
-.plate{inset:-8%;background:url(media/frames/d/0118.webp) center/auto 150% no-repeat;opacity:.42;animation:drift 34s ease-in-out infinite alternate}
-.shade{inset:0;background:linear-gradient(90deg,rgba(17,33,45,.93) 0%,rgba(17,33,45,.72) 55%,rgba(17,33,45,.86) 100%),linear-gradient(180deg,rgba(17,33,45,.5),rgba(17,33,45,0) 30%,rgba(17,33,45,0) 70%,rgba(17,33,45,.6))}
-@keyframes drift{from{transform:scale(1) translate3d(-3%,-2%,0)}to{transform:scale(1.14) translate3d(3%,2%,0)}}
+/* amber light leaks that wander: Bench (and softly elsewhere) */
+.leaks{inset:-25%;mix-blend-mode:screen;background:radial-gradient(34% 40% at 16% 22%,rgba(255,179,107,.55),rgba(255,179,107,0) 70%),radial-gradient(30% 36% at 84% 76%,rgba(255,150,80,.42),rgba(255,150,80,0) 70%),radial-gradient(22% 26% at 62% 18%,rgba(255,206,160,.26),rgba(255,206,160,0) 70%);animation:leaks 17s ease-in-out infinite alternate}
+.leaks.soft{opacity:.55;animation-duration:25s}
+@keyframes leaks{from{transform:translate3d(-8%,-6%,0) rotate(-5deg)}to{transform:translate3d(9%,7%,0) rotate(6deg)}}
+/* a bar of light that crosses the Bench like a scanner */
+.sweep{top:-20%;bottom:-20%;left:0;width:34%;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(255,179,107,0),rgba(255,196,138,.22) 45%,rgba(255,240,220,.3) 50%,rgba(255,196,138,.22) 55%,rgba(255,179,107,0));animation:sweep 9s ease-in-out infinite}
+@keyframes sweep{from{transform:translate3d(-120%,0,0) skewX(-12deg)}to{transform:translate3d(420%,0,0) skewX(-12deg)}}
 /* a spotlight that follows the pointer over frame ticks: Experience */
-.ticks{inset:0;background:repeating-linear-gradient(90deg,rgba(228,232,231,.07) 0 1px,rgba(228,232,231,0) 1px 96px);-webkit-mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.15) 70%);mask-image:linear-gradient(180deg,#000,rgba(0,0,0,.15) 70%)}
-.spot{inset:-40%;background:radial-gradient(22% 22% at 50% 50%,rgba(255,179,107,.24),rgba(255,179,107,0) 70%);animation:roam 24s ease-in-out infinite alternate}
-.spot.track{animation:none;transition:transform .5s var(--ease-out)}
+.ticks{inset:0;background:repeating-linear-gradient(90deg,rgba(255,179,107,.22) 0 1px,rgba(228,232,231,0) 1px 96px),repeating-linear-gradient(180deg,rgba(228,232,231,.07) 0 1px,rgba(228,232,231,0) 1px 96px)}
+.spot{inset:-40%;mix-blend-mode:screen;background:radial-gradient(24% 24% at 50% 50%,rgba(255,196,138,.6),rgba(255,179,107,.18) 45%,rgba(255,179,107,0) 70%);animation:roam 20s ease-in-out infinite alternate}
+.spot.track{animation:none;transition:transform .45s var(--ease-out)}
 @keyframes roam{from{transform:translate3d(-24%,-14%,0)}50%{transform:translate3d(18%,6%,0)}to{transform:translate3d(-6%,16%,0)}}
 /* ideas list */
 .aimcol{display:grid;gap:var(--s-8);align-content:start}
 .ideas{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .ideas li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s-2) var(--s-4);padding:var(--s-3) 0;border-bottom:1px solid var(--line);align-items:baseline}
 .ideas p{color:var(--mist)}
-@media (max-width:700px){.reel{width:14px;background-size:8px 40px}.beam{width:150%}.plate{opacity:.34}.ideas li{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.reel{width:18px;background-size:10px 48px}.beam{width:160%}.plate{opacity:.8;background-size:auto 120%}.sweep{width:60%}.ideas li{grid-template-columns:minmax(0,1fr)}}
 
 /* Kyvern chapter: what works, what changed, what is next */
 .kycols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-6) var(--s-7);margin-top:var(--s-7)}
@@ -492,7 +506,7 @@ main>section>.wrap{position:relative;z-index:1}
 <main id="main">
 
 <section id="can">
-  <div class="bg" aria-hidden="true"><i><b class="beam"></b><canvas class="dust"></canvas></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-right" style="background-image:url(media/frames/d/0040.webp)"></b><b class="shade"></b><b class="beam"></b><b class="beam two"></b><canvas class="dust"></canvas></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Four things I'm good at</h2>
@@ -510,7 +524,7 @@ main>section>.wrap{position:relative;z-index:1}
 </section>
 
 <section id="made">
-  <div class="bg" aria-hidden="true"><i><b class="reel reel-l"></b><b class="reel reel-r"></b><b class="leaks soft"></b></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-wide" style="background-image:url(media/frames/d/0096.webp)"></b><b class="shade"></b><b class="leaks soft"></b><b class="reel reel-l"></b><b class="reel reel-r"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Built with an AI partner</h2>
@@ -568,7 +582,8 @@ main>section>.wrap{position:relative;z-index:1}
         </div>
         <p class="body">A private assistant that runs on my own PC at about $0 per job. He is not a model I trained. He is the system I built around open models running in LM Studio: a guard of my own in front of the brain, a voice, eyes, hands on the PC and an app with his own face. A nightly improvement loop tests him and keeps only the changes that score at least as well.</p>
       </div>
-      <figure class="shot"><img src="media/kyvern-app.webp" width="1600" height="670" loading="lazy" decoding="async" alt="Kyvern's app on an ultrawide screen: the Reactor in standby in the centre, system readings on the left, telemetry and app tray on the right"><figcaption class="note small cap">Kyvern's own app on my PC, with the Reactor in standby. Screenshot, November 24, 2026.</figcaption></figure>
+      <figure class="shot live" id="reactorStage" data-txt="reactor/viewer.txt" data-base="reactor/" data-name="the Reactor"><img src="media/kyvern-app.webp" width="1600" height="670" loading="lazy" decoding="async" alt="Kyvern's app on an ultrawide screen: the Reactor in standby in the centre, system readings on the left, telemetry and app tray on the right"><button class="btn livego" id="reactorGo" type="button" hidden>Tap to play with the Reactor</button></figure>
+      <p class="note small" id="reactorHint" style="margin-top:var(--s-3)">Kyvern's own app on my PC, with the Reactor in standby. Screenshot, November 24, 2026.</p>
       <div class="kycols">
         <div>
           <h4>Works today</h4>
@@ -601,12 +616,12 @@ main>section>.wrap{position:relative;z-index:1}
       </div>
     </article>
     <article class="piece" id="sentinelview">
-      <p class="meta small"><span class="state" style="--c:var(--ok)">Live</span><span>three.js</span><span>25 parts, 271 pieces</span></p>
+      <p class="meta small"><span class="state" style="--c:var(--ok)">Live</span><span>three.js</span><span>25 parts</span></p>
       <h3>Kyvern Sentinel</h3>
-      <figure class="shot live" id="sentinelStage" data-frame="https://kyvern.sentinel.arklonlabs.com/"><img src="media/sentinel-live.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The Kyvern Sentinel page: a black and gold winged robot standing guard, with a part list on the left and machinery readings on the right"><button class="btn livego" id="sentinelGo" type="button" hidden>Tap to play with the Sentinel</button></figure>
-      <p class="note small" id="sentinelHint" style="margin-top:var(--s-3)">A capture of the live page. The button opens the real thing.</p>
+      <figure class="shot live" id="sentinelStage" data-frame="https://kyvern.sentinel.arklonlabs.com/" data-txt="sentinel/viewer.txt" data-base="sentinel/" data-name="the Sentinel"><img src="media/sentinel-live.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The Kyvern Sentinel page: a black and gold winged robot standing guard, with a part list on the left and machinery readings on the right"><button class="btn livego" id="sentinelGo" type="button" hidden>Tap to play with the Sentinel</button></figure>
+      <p class="note small" id="sentinelHint" style="margin-top:var(--s-3)">A capture of his page. The live viewer loads here in a moment.</p>
       <div class="cols" style="margin-top:var(--s-5)">
-        <div class="cta" style="margin-top:0"><a class="btn" href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">Open the live Sentinel</a></div>
+        <div class="cta" style="margin-top:0"><a class="btn" href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">Open him full screen</a></div>
         <p class="body">Kyvern's robot body, SN-01, live on his own page. Drag to turn him, scroll to zoom, press a part to look at it, and walk him with the WASD keys. He has five states, from standing guard to overdrive, wings that spread and stow, eight colour schemes, a full teardown and a guided tour.</p>
       </div>
     </article>
@@ -658,7 +673,7 @@ main>section>.wrap{position:relative;z-index:1}
 </section>
 
 <section id="next">
-  <div class="bg" aria-hidden="true"><i><b class="plate"></b><b class="shade"></b></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate " style="background-image:url(media/frames/d/0118.webp)"></b><b class="shade"></b><b class="leaks soft"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Where this is heading</h2>
@@ -687,7 +702,7 @@ main>section>.wrap{position:relative;z-index:1}
 </section>
 
 <section id="wip">
-  <div class="bg" aria-hidden="true"><i><b class="leaks"></b></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-left" style="background-image:url(media/frames/d/0132.webp)"></b><b class="shade"></b><b class="leaks"></b><b class="sweep"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>What's on the bench</h2>
@@ -709,7 +724,7 @@ main>section>.wrap{position:relative;z-index:1}
 </section>
 
 <section id="cases">
-  <div class="bg" aria-hidden="true"><i><b class="ticks"></b><b class="spot"></b></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-right" style="background-image:url(media/frames/d/0064.webp)"></b><b class="shade"></b><b class="ticks"></b><b class="spot"></b></i></div>
   <div class="wrap">
     <div class="head">
       <h2>Where the detail comes from</h2>
@@ -726,7 +741,7 @@ main>section>.wrap{position:relative;z-index:1}
 </section>
 
 <section id="contact" class="contact">
-  <div class="bg" aria-hidden="true"><i><b class="beam right"></b><canvas class="dust"></canvas></i></div>
+  <div class="bg" aria-hidden="true"><i><b class="plate p-wide" style="background-image:url(media/frames/d/0147.webp)"></b><b class="shade"></b><b class="beam right"></b><b class="beam two right"></b><canvas class="dust"></canvas></i></div>
   <div class="wrap">
     <h2>Let's make AI ship.</h2>
     <p class="sub"><b>Contact.</b> Open to remote roles in AI automation, AI operations, AI content production, and AI training or data annotation.</p>
@@ -1006,9 +1021,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!stages.length) return;
   const dust = new Map();
   function seed(cv) {
-    const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5), n = r.width < 700 ? 28 : 70, ps = [];
+    const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5), n = r.width < 700 ? 44 : 150, ps = [];
     cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d));
-    for (let i = 0; i < n; i++) ps.push({x: Math.random(), y: Math.random(), r: (.6 + Math.random() * 1.8) * d, vx: (Math.random() - .35) * .00022, vy: -(.00006 + Math.random() * .00022), a: .15 + Math.random() * .5, p: Math.random() * 6.28});
+    for (let i = 0; i < n; i++) ps.push({x: Math.random(), y: Math.random(), r: (.7 + Math.random() * 2.6) * d, vx: (Math.random() - .35) * .00022, vy: -(.00006 + Math.random() * .00022), a: .3 + Math.random() * .65, p: Math.random() * 6.28});
     dust.set(cv, ps);
   }
   function paint(cv, t) {
@@ -1038,25 +1053,41 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <script>
-/* Sentinel: on the domain copy the live page runs in this window (the figure carries data-frame); elsewhere it stays a capture with a link */
+/* Live windows for the Reactor and the Sentinel, the same way Bitsy runs: the real viewer loads when its window nears the screen,
+   takes the pointer only when asked, and rests when out of view. A window with data-frame (the domain copy) frames a live site;
+   otherwise the viewer's own page, published beside this one, is read as text and run in a frame. The picture stays as the fallback. */
 (() => {
-  const st = document.getElementById('sentinelStage'), url = st && st.dataset.frame; if (!url) return;
-  const go = document.getElementById('sentinelGo'), hint = document.getElementById('sentinelHint');
   const coarse = matchMedia('(hover:none),(pointer:coarse)').matches, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let fr = null, hot = false, scrolling = false, t = 0;
-  const setHot = v => { if (hot === v) return; hot = v; st.classList.toggle('hot', v); if (coarse && fr) go.textContent = v ? 'Done' : 'Tap to play with the Sentinel'; };
-  const load = () => { if (fr) return; fr = document.createElement('iframe'); fr.title = 'Kyvern Sentinel interactive 3D viewer'; fr.allow = 'fullscreen';
-    fr.addEventListener('load', () => st.classList.add('on')); fr.src = url; st.insertBefore(fr, go); };
-  hint.textContent = coarse ? 'Live 3D. Tap the button, then drag to turn him and press a part.' : 'Live 3D. Drag to turn him, scroll to zoom, press a part, walk with WASD.';
-  if (coarse) go.hidden = false;
-  if (reduce) { go.hidden = false; go.textContent = 'Load the live Sentinel'; hint.textContent = 'A still is shown because your device asks for less motion. The button loads the live viewer.'; }
-  go.onclick = () => { if (!fr) { load(); if (!coarse) go.hidden = true; setHot(true); if (coarse) go.textContent = 'Done'; return; } setHot(!hot); };
-  if ('IntersectionObserver' in window) {
-    if (!reduce) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { load(); o.disconnect(); } }, {rootMargin: '400px 0px'}).observe(st);
-    new IntersectionObserver(es => { if (!es[0].isIntersecting) setHot(false); }).observe(st);
-  } else if (!reduce) load();
-  if (!coarse) { st.addEventListener('pointermove', () => { if (fr && !scrolling) setHot(true); }); st.addEventListener('pointerleave', () => setHot(false));
-    addEventListener('scroll', () => { setHot(false); scrolling = true; clearTimeout(t); t = setTimeout(() => { scrolling = false; }, 250); }, {passive: true}); }
+  const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  const GATE = '<script>(function(){var r=window.requestAnimationFrame.bind(window),q=[];window.__rest=false;' +
+    'window.requestAnimationFrame=function(f){if(window.__rest){q.push(f);return 0}return r(f)};' +
+    'window.__wake=function(){window.__rest=false;var a=q;q=[];a.forEach(function(f){r(f)})}})();<\/script>';
+  function live(id, needsGl, liveHint, tapHint) {
+    const st = document.getElementById(id + 'Stage'); if (!st) return;
+    const go = document.getElementById(id + 'Go'), hint = document.getElementById(id + 'Hint'), name = st.dataset.name;
+    if (needsGl && !gl) return;
+    let fr = null, hot = false, scrolling = false, t = 0, seen = true;
+    const setHot = v => { if (hot === v) return; hot = v; st.classList.toggle('hot', v); if (coarse && fr) go.textContent = v ? 'Done' : 'Tap to play with ' + name; };
+    const rest = v => { const w = fr && fr.contentWindow; if (!w) return; try { if (v) w.__rest = true; else if (w.__wake) w.__wake(); } catch (e) {} };
+    const fail = () => { if (fr) { fr.remove(); fr = null; } st.classList.remove('on', 'hot'); go.hidden = true; };
+    const load = () => { if (fr) return; fr = document.createElement('iframe'); fr.title = name + ', live'; fr.allow = 'fullscreen';
+      fr.addEventListener('load', () => { if (!fr) return; st.classList.add('on'); hint.textContent = coarse ? tapHint : liveHint; if (!seen) rest(true); });
+      st.insertBefore(fr, go);
+      if (st.dataset.frame) { fr.src = st.dataset.frame; return; }
+      fetch(st.dataset.txt).then(r => { if (!r.ok) throw 0; return r.text(); })
+        .then(html => { if (fr) fr.srcdoc = html.replace('<head>', '<head><base href="' + new URL(st.dataset.base, document.baseURI).href + '" target="_blank">' + GATE); }).catch(fail); };
+    if (coarse) go.hidden = false;
+    if (reduce) { go.hidden = false; go.textContent = 'Load ' + name + ' live'; }
+    go.onclick = () => { if (!fr) { load(); if (!coarse) go.hidden = true; setHot(true); if (coarse) go.textContent = 'Done'; return; } setHot(!hot); };
+    if ('IntersectionObserver' in window) {
+      if (!reduce) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { load(); o.disconnect(); } }, {rootMargin: '400px 0px'}).observe(st);
+      new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen) setHot(false); rest(!seen); }).observe(st);
+    } else if (!reduce) load();
+    if (!coarse) { st.addEventListener('pointermove', () => { if (fr && !scrolling) setHot(true); }); st.addEventListener('pointerleave', () => setHot(false));
+      addEventListener('scroll', () => { setHot(false); scrolling = true; clearTimeout(t); t = setTimeout(() => { scrolling = false; }, 250); }, {passive: true}); }
+  }
+  live('reactor', false, 'Live: this is the Reactor from Kyvern\'s app. Press a state to see how he reacts.', 'Live: tap the button, then press a state to see how he reacts.');
+  live('sentinel', true, 'Live 3D. Drag to turn him, scroll to zoom, press a part, walk with WASD.', 'Live 3D. Tap the button, then drag to turn him and press a part.');
 })();
 </script>
 </body>
