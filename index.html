@@ -1294,5 +1294,871 @@ document.addEventListener('DOMContentLoaded', () => {
   live('sentinel', true, 'Live 3D. Drag to turn him, scroll to zoom, press a part, walk with WASD.', 'Live 3D. Tap the button, then drag to turn him and press a part.');
 })();
 </script>
+<script type="module">
+/* UI effects, all OFF by default (kyvern-ui lane, 2026-11-29; list of switches: Project Kyvern\kyvern-ui\UI-FX.md).
+   Turn one on in this browser: localStorage.setItem('ks.fx.charms','1') / ('ks.fx.cursor','1'), then reload. Or add ?fx=charms,cursor to the URL.
+   charms: the three projects hang as charms on a chrome chain in the hero; drag to swing, click to jump to the project.
+           open-lanyard rope physics (MIT, Arjun Shah) + three.js r186 + Rapier 0.21, loaded from jsDelivr only when on.
+   cursor: a subtle liquid-chrome pull under the pointer on the three robot form pictures (plain WebGL, no library). */
+const fxQ = (new URLSearchParams(location.search).get('fx') || '').split(',');
+const fxOn = (k) => { if (fxQ.includes(k)) return true; try { return localStorage.getItem('ks.fx.' + k) === '1'; } catch (e) { return false; } };
+if (fxOn('charms') && matchMedia('(min-width: 901px)').matches) (async () => {
+  const PHYS = (() => {
+/* Lanyard physics from open-lanyard (MIT, (c) Arjun Shah, https://github.com/arjunkshah12345-hash/open-lanyard), src/physics.js.
+   Kyvern change (2026-11-29, kyvern-ui lane): Rapier is passed in as an argument instead of imported, so the same file runs from
+   the local vendor copy (Kyvern Apps) or a CDN (portfolio). Everything else is the original. Licence: OPEN-LANYARD-LICENSE.txt */
+
+const ANCHOR = { x: 0, y: 6.1, z: 0 };
+const ATTACHMENT_HEIGHT = 2.06;
+const REST_YAW = 0.12;
+const REST_TILT = -0.07;
+// Rotation about Y followed by the badge's local Z gives a readable, loose pose.
+const REST_ROTATION = {
+  x: Math.sin(REST_YAW / 2) * Math.sin(REST_TILT / 2),
+  y: Math.sin(REST_YAW / 2) * Math.cos(REST_TILT / 2),
+  z: Math.cos(REST_YAW / 2) * Math.sin(REST_TILT / 2),
+  w: Math.cos(REST_YAW / 2) * Math.cos(REST_TILT / 2),
+};
+const REST_OFFSET = attachmentOffset(REST_ROTATION);
+// Center the clip under the fixed anchor, accounting for the tilted badge.
+const REST = { x: -REST_OFFSET.x, y: 0.55, z: -REST_OFFSET.z };
+const SEGMENTS = 5;
+const CARD_MASS = 1.5;
+const SEGMENT_MASS = 0.16;
+const GRAVITY = 9.81;
+const ROPE_LENGTH = ANCHOR.y - REST.y - REST_OFFSET.y;
+const LINK_LENGTH = ROPE_LENGTH / SEGMENTS;
+const MAX_STRETCH = 0.4;
+const SPRING_STIFFNESS = 360;
+const SPRING_DAMPING = 52;
+const PROGRESSIVE_STIFFNESS = 140;
+const FIXED_DT = 1 / 120;
+const MAX_SUBSTEPS = 12;
+const ZERO = { x: 0, y: 0, z: 0 };
+const IDENTITY = { x: 0, y: 0, z: 0, w: 1 };
+let initialization;
+
+const copyVector = ({ x, y, z }) => ({ x, y, z });
+const finiteVector = (v) => v != null && [v.x, v.y, v.z].every(Number.isFinite);
+const magnitude = (v) => Math.hypot(v.x, v.y, v.z);
+const mixVector = (a, b, t) => ({
+  x: a.x + (b.x - a.x) * t,
+  y: a.y + (b.y - a.y) * t,
+  z: a.z + (b.z - a.z) * t,
+});
+
+function limitVector(v, maximum) {
+  const length = magnitude(v);
+  const scale = length > maximum ? maximum / length : 1;
+  return { x: v.x * scale, y: v.y * scale, z: v.z * scale };
+}
+
+// Normalized shortest-path interpolation is accurate at the 120 Hz step size.
+function mixQuaternion(a, b, t) {
+  const sign = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w < 0 ? -1 : 1;
+  const q = {
+    x: a.x * (1 - t) + b.x * t * sign,
+    y: a.y * (1 - t) + b.y * t * sign,
+    z: a.z * (1 - t) + b.z * t * sign,
+    w: a.w * (1 - t) + b.w * t * sign,
+  };
+  const length = Math.hypot(q.x, q.y, q.z, q.w);
+  return { x: q.x / length, y: q.y / length, z: q.z / length, w: q.w / length };
+}
+
+function attachmentOffset(q) {
+  return {
+    x: 2 * (q.x * q.y - q.w * q.z) * ATTACHMENT_HEIGHT,
+    y: (1 - 2 * (q.x * q.x + q.z * q.z)) * ATTACHMENT_HEIGHT,
+    z: 2 * (q.y * q.z + q.w * q.x) * ATTACHMENT_HEIGHT,
+  };
+}
+
+/**
+ * A self-contained Rapier lanyard. Coordinates are world units; step(dt) takes
+ * seconds. Drag coordinates specify the card CENTER. Returned data is copied,
+ * so callers may use it directly with Three.js without owning Rapier objects.
+ */
+async function createLanyardPhysics({ reducedMotion = false, RAPIER } = {}) {
+  // Share WASM initialization between instances, but allow retry after failure.
+  initialization ??= RAPIER.init().catch((error) => {
+    initialization = undefined;
+    throw error;
+  });
+  await initialization;
+
+  const world = new RAPIER.World({ x: 0, y: -GRAVITY, z: 0 });
+  world.timestep = FIXED_DT;
+  world.numSolverIterations = 12;
+  // Soft joints need extra force convergence to hold their loaded rest length.
+  world.integrationParameters.numInternalPgsIterations = 4;
+
+  const anchor = world.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(ANCHOR.x, ANCHOR.y, ANCHOR.z),
+  );
+  const segments = [];
+  let previousBody = anchor;
+
+  for (let i = 0; i < SEGMENTS; i += 1) {
+    const body = world.createRigidBody(
+      RAPIER.RigidBodyDesc.dynamic()
+        .setTranslation(0, ANCHOR.y - LINK_LENGTH * (i + 1), 0)
+        .setCanSleep(false)
+        .setLinearDamping(reducedMotion ? 4 : 1.8)
+        .setAngularDamping(2),
+    );
+    // The spheres supply mass/inertia. Internal collisions are disabled so a
+    // folded strap cannot kick the thin card or fight its attachment joint.
+    world.createCollider(
+      RAPIER.ColliderDesc.ball(0.065).setMass(SEGMENT_MASS).setCollisionGroups(0),
+      body,
+    );
+    // Rapier 0.21 exposes no rope-length setter. A spring supplies elastic give
+    // while a parallel rope is a permanent, bounded stretch stop. Subtract the
+    // static extension under this link's supported weight to preserve rest Y.
+    const supportedMass = CARD_MASS + (SEGMENTS - i) * SEGMENT_MASS;
+    world.createImpulseJoint(
+      RAPIER.JointData.spring(
+        LINK_LENGTH - supportedMass * GRAVITY / SPRING_STIFFNESS,
+        SPRING_STIFFNESS, reducedMotion ? SPRING_DAMPING * 1.5 : SPRING_DAMPING,
+        ZERO, ZERO,
+      ), previousBody, body, true,
+    );
+    world.createImpulseJoint(
+      RAPIER.JointData.rope(LINK_LENGTH + MAX_STRETCH / SEGMENTS, ZERO, ZERO),
+      previousBody, body, true,
+    );
+    segments.push(body);
+    previousBody = body;
+  }
+
+  const card = world.createRigidBody(
+    RAPIER.RigidBodyDesc.dynamic()
+      .setTranslation(REST.x, REST.y, REST.z)
+      .setRotation(REST_ROTATION)
+      // Let the springs finish their slow recoil instead of sleeping off-rest.
+      .setCanSleep(false)
+      .setLinearDamping(reducedMotion ? 3.6 : 0.55)
+      .setAngularDamping(reducedMotion ? 3.8 : 0.65)
+      .setAdditionalSolverIterations(4),
+  );
+  world.createCollider(
+    RAPIER.ColliderDesc.cuboid(1.25, 1.775, 0.045)
+      // A slightly asymmetric mass keeps the tilt under gravity, without a
+      // rotation lock or a corrective torque that would resist a user's spin.
+      .setMassProperties(
+        CARD_MASS,
+        { x: -ATTACHMENT_HEIGHT * Math.tan(REST_TILT), y: 0, z: 0 },
+        {
+          x: CARD_MASS * (3.55 ** 2 + 0.09 ** 2) / 12,
+          y: CARD_MASS * (2.5 ** 2 + 0.09 ** 2) / 12,
+          z: CARD_MASS * (2.5 ** 2 + 3.55 ** 2) / 12,
+        },
+        IDENTITY,
+      )
+      .setCollisionGroups(0),
+    card,
+  );
+  world.createImpulseJoint(
+    RAPIER.JointData.spherical(ZERO, { x: 0, y: ATTACHMENT_HEIGHT, z: 0 }),
+    segments[SEGMENTS - 1], card, true,
+  );
+
+  const bodies = [...segments, card];
+  let accumulator = 0;
+  let dragging = false;
+  let disposed = false;
+  let dragTarget = copyVector(REST);
+  let smoothedTarget = copyVector(REST);
+  let spinGrace = 0;
+
+  function snapshot() {
+    return {
+      position: copyVector(card.translation()),
+      quaternion: { ...card.rotation() },
+      rope: segments.map((body) => copyVector(body.translation())),
+    };
+  }
+
+  let current = snapshot();
+  let previous = current;
+
+  function wake() {
+    for (const body of bodies) body.wakeUp();
+  }
+
+  function clampDragTarget(target) {
+    const offset = attachmentOffset(card.rotation());
+    const center = {
+      x: Math.max(-6.5, Math.min(6.5, target.x)),
+      y: Math.max(REST.y - MAX_STRETCH - 0.22, Math.min(ANCHOR.y - 0.7, target.y)),
+      z: Math.max(-4, Math.min(4, target.z)),
+    };
+    // A small target overshoot lets the drag spring tension the elastic strap.
+    // Actual extension is bounded by the rope joints, not pointer distance.
+    const reachable = limitVector({
+      x: center.x + offset.x - ANCHOR.x,
+      y: center.y + offset.y - ANCHOR.y,
+      z: center.z + offset.z - ANCHOR.z,
+    }, ROPE_LENGTH + MAX_STRETCH + 0.22);
+    return {
+      x: ANCHOR.x + reachable.x - offset.x,
+      y: ANCHOR.y + reachable.y - offset.y,
+      z: ANCHOR.z + reachable.z - offset.z,
+    };
+  }
+
+  function capBodyVelocity(body, linearLimit, angularLimit) {
+    const linear = body.linvel();
+    const angular = body.angvel();
+    if (magnitude(linear) > linearLimit) body.setLinvel(limitVector(linear, linearLimit), true);
+    if (magnitude(angular) > angularLimit) body.setAngvel(limitVector(angular, angularLimit), true);
+  }
+
+  function strapStretch(position, rotation) {
+    const offset = attachmentOffset(rotation);
+    const attachment = {
+      x: position.x + offset.x,
+      y: position.y + offset.y,
+      z: position.z + offset.z,
+    };
+    const radial = {
+      x: attachment.x - ANCHOR.x,
+      y: attachment.y - ANCHOR.y,
+      z: attachment.z - ANCHOR.z,
+    };
+    const distance = magnitude(radial);
+    const extension = Math.max(0, distance - ROPE_LENGTH);
+    return { attachment, radial, distance, extension, tension: Math.min(1, extension / MAX_STRETCH) };
+  }
+
+  function substep() {
+    // Rapier forces persist across steps; clear them before applying the spring.
+    card.resetForces(false);
+    card.resetTorques(false);
+    spinGrace = Math.max(0, spinGrace - FIXED_DT);
+
+    const stretch = strapStretch(card.translation(), card.rotation());
+    if (stretch.extension > 0) {
+      // Cubic resistance engages smoothly as the strap stretches. Pull at the
+      // clip along the strap so lateral swing and free rotation remain physical.
+      const force = PROGRESSIVE_STIFFNESS * Math.min(stretch.extension, MAX_STRETCH) * stretch.tension ** 2;
+      const scale = -force / stretch.distance;
+      card.addForceAtPoint({
+        x: stretch.radial.x * scale,
+        y: stretch.radial.y * scale,
+        z: stretch.radial.z * scale,
+      }, stretch.attachment, true);
+    }
+
+    if (dragging) {
+      const target = clampDragTarget(dragTarget);
+      smoothedTarget = mixVector(smoothedTarget, target, 1 - Math.exp(-18 * FIXED_DT));
+      const position = card.translation();
+      const velocity = card.linvel();
+      // A taut strap already supports gravity. Only support the badge with the
+      // hand when the strap is slack, avoiding an upward kick on pointer-down.
+      const gravitySupport = GRAVITY * Math.max(0, Math.min(1, (ROPE_LENGTH - stretch.distance) / 0.25));
+      const acceleration = limitVector({
+        x: 115 * (smoothedTarget.x - position.x) - 21 * velocity.x,
+        y: 115 * (smoothedTarget.y - position.y) - 21 * velocity.y + gravitySupport,
+        z: 115 * (smoothedTarget.z - position.z) - 21 * velocity.z,
+      }, 100);
+      const mass = card.mass();
+      card.addForce({ x: acceleration.x * mass, y: acceleration.y * mass, z: acceleration.z * mass }, true);
+    } else if (spinGrace === 0 && !card.isSleeping()) {
+      const velocity = card.linvel();
+      const angular = card.angvel();
+      if (magnitude(velocity) < 0.45 && magnitude(angular) < 1.2) {
+        const q = card.rotation();
+        const yaw = Math.atan2(2 * (q.x * q.z + q.w * q.y), 1 - 2 * (q.x * q.x + q.y * q.y));
+        const yawError = Math.atan2(Math.sin(yaw - REST_YAW), Math.cos(yaw - REST_YAW));
+        // Only a quiet card feels the strap's weak torsional restoring force.
+        // Explicit spins have several seconds to complete multiple revolutions.
+        const torque = Math.max(-0.7, Math.min(0.7, -0.8 * yawError - 0.5 * angular.y));
+        if (Math.abs(yawError) > 0.012 || Math.abs(angular.y) > 0.015) {
+          card.addTorque({ x: 0, y: torque, z: 0 }, true);
+        }
+      }
+    }
+
+    for (const body of bodies) capBodyVelocity(body, 14, 14);
+    world.step();
+  }
+
+  function getCardTransform() {
+    const alpha = accumulator / FIXED_DT;
+    return {
+      position: mixVector(previous.position, current.position, alpha),
+      quaternion: mixQuaternion(previous.quaternion, current.quaternion, alpha),
+    };
+  }
+
+  function reset() {
+    if (disposed) return;
+    dragging = false;
+    accumulator = 0;
+    spinGrace = 0;
+    dragTarget = copyVector(REST);
+    smoothedTarget = copyVector(REST);
+    bodies.forEach((body, i) => {
+      body.setTranslation(i < SEGMENTS ? { x: 0, y: ANCHOR.y - LINK_LENGTH * (i + 1), z: 0 } : REST, true);
+      body.setRotation(i < SEGMENTS ? IDENTITY : REST_ROTATION, true);
+      body.setLinvel(ZERO, true);
+      body.setAngvel(ZERO, true);
+      body.resetForces(false);
+      body.resetTorques(false);
+    });
+    current = snapshot();
+    previous = current;
+  }
+
+  return {
+    step(dt) {
+      if (disposed || !Number.isFinite(dt) || dt <= 0) return;
+      // Drop excess elapsed time after a background tab or a long render frame.
+      accumulator = Math.min(accumulator + dt, FIXED_DT * MAX_SUBSTEPS);
+      let steps = 0;
+      while (accumulator + 1e-10 >= FIXED_DT && steps < MAX_SUBSTEPS) {
+        previous = current;
+        substep();
+        current = snapshot();
+        accumulator = Math.max(0, accumulator - FIXED_DT);
+        steps += 1;
+        if (!finiteVector(current.position) || !Object.values(current.quaternion).every(Number.isFinite)
+          || !current.rope.every(finiteVector) || magnitude(current.position) > 30) {
+          reset();
+          break;
+        }
+      }
+    },
+
+    getCardTransform,
+
+    // Normalized extra stretch (0 at rest/slack, 1 at the stretch stop), sampled
+    // from the rendered transform so callers can use it for strap tautness.
+    getTension() {
+      const { position, quaternion } = getCardTransform();
+      return strapStretch(position, quaternion).tension;
+    },
+
+    getRopePoints() {
+      const alpha = accumulator / FIXED_DT;
+      const { position, quaternion } = getCardTransform();
+      const offset = attachmentOffset(quaternion);
+      return [
+        copyVector(ANCHOR),
+        ...current.rope.slice(0, -1).map((point, i) => mixVector(previous.rope[i], point, alpha)),
+        // Derive the final point from the rendered card so its clip never gaps.
+        { x: position.x + offset.x, y: position.y + offset.y, z: position.z + offset.z },
+      ];
+    },
+
+    startDrag(worldPosition) {
+      if (disposed || !finiteVector(worldPosition)) return;
+      dragging = true;
+      spinGrace = 0;
+      dragTarget = copyVector(worldPosition);
+      smoothedTarget = copyVector(card.translation());
+      wake();
+    },
+
+    dragTo(worldPosition) {
+      if (disposed || !dragging || !finiteVector(worldPosition)) return;
+      dragTarget = copyVector(worldPosition);
+    },
+
+    endDrag() {
+      if (disposed || !dragging) return;
+      dragging = false;
+      card.resetForces(false);
+      // Keep the simulated release momentum, bounded independently of pointer
+      // event frequency. Cap the chain too so it cannot whip the card afterward.
+      for (const body of bodies) capBodyVelocity(body, reducedMotion ? 2 : 5.5, reducedMotion ? 3 : 8);
+      wake();
+    },
+
+    spin() {
+      if (disposed || dragging || reducedMotion) return;
+      spinGrace = 4;
+      const angular = card.angvel();
+      card.setAngvel({ x: angular.x, y: 9, z: angular.z }, true);
+      wake();
+    },
+
+    reset,
+
+    dispose() {
+      if (disposed) return;
+      dragging = false;
+      disposed = true;
+      world.free();
+    },
+
+    get isDragging() {
+      return dragging;
+    },
+  };
+}
+
+    return { createLanyardPhysics };
+  })();
+/* Kyvern charm chain (kyvern-ui lane, 2026-11-29). INDEX section 49: "each app is a charm on a swinging chrome chain, click opens it".
+   Built on open-lanyard's Rapier rope (physics.js, MIT). One small physics world per charm, all drawn by one three.js renderer.
+   Grab a charm and swing it; a short click (no drag) calls item.onOpen().
+   Usage:  mountCharms(container, items, { THREE, RAPIER, RoomEnvironment, createLanyardPhysics, theme })
+   items:  [{ label, sub, icon (url or data URI, optional), glyph (text if no icon), onOpen }]
+   theme:  { surface, ink, mute, accent }  (Kyvern DESIGN.md tokens by default)
+   Returns { dispose() }. Pointer events stay on the page: the container is pointer-events:none and only a hit on a charm is taken. */
+
+const W = 2.5, H = 3.55;                 // badge size the physics collider expects (open-lanyard units)
+const SPACING = 3.35;                    // charm centre to charm centre
+const ANCHOR_Y = 6.1;                    // physics.js anchor height
+
+function roundedRect(THREE, width, height, r) {
+  const x = -width / 2, y = -height / 2, s = new THREE.Shape();
+  s.moveTo(x + r, y); s.lineTo(x + width - r, y); s.quadraticCurveTo(x + width, y, x + width, y + r);
+  s.lineTo(x + width, y + height - r); s.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+  s.lineTo(x + r, y + height); s.quadraticCurveTo(x, y + height, x, y + height - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+function loadImage(src) {
+  return new Promise((res) => {
+    if (!src) return res(null);
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
+  });
+}
+
+function faceTexture(THREE, renderer, item, im, theme, back) {
+  const cw = 512, ch = Math.round(512 * H / W), c = document.createElement('canvas');
+  c.width = cw; c.height = ch;
+  const g = c.getContext('2d');
+  g.fillStyle = theme.surface; g.fillRect(0, 0, cw, ch);
+  // hairline inner frame + one accent tick (DESIGN.md: flat, one signal colour)
+  g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 3; g.strokeRect(22, 22, cw - 44, ch - 44);
+  g.fillStyle = theme.accent; g.fillRect(22, 22, 64, 6);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const font = theme.font || '"Segoe UI", system-ui, sans-serif';
+  if (!back) {
+    const box = 250, bx = (cw - box) / 2, by = 150;
+    if (im) {
+      g.save(); g.beginPath(); g.roundRect ? g.roundRect(bx, by, box, box, 46) : g.rect(bx, by, box, box); g.clip();
+      g.drawImage(im, bx, by, box, box); g.restore();
+    } else {
+      g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(bx, by, box, box);
+      g.fillStyle = theme.accent; g.font = `600 150px ${font}`;
+      g.fillText((item.glyph || item.label || '?').slice(0, 2), cw / 2, by + box / 2 + 6);
+    }
+    g.fillStyle = theme.ink; g.font = `600 50px ${font}`;
+    fitText(g, item.label || '', cw / 2, 500, cw - 80);
+    if (item.sub) { g.fillStyle = theme.mute; g.font = `400 30px ${font}`; wrap(g, item.sub, cw / 2, 565, cw - 90, 38, 3); }
+  } else {
+    g.fillStyle = theme.ink; g.font = `600 46px ${font}`; fitText(g, item.label || '', cw / 2, ch / 2 - 40, cw - 80);
+    g.fillStyle = theme.mute; g.font = `400 30px ${font}`; g.fillText(item.backText || 'Click to open', cw / 2, ch / 2 + 26);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+function fitText(g, s, x, y, max) { let t = s; while (t.length > 1 && g.measureText(t).width > max) t = t.slice(0, -2) + '…'; g.fillText(t, x, y); }
+function wrap(g, s, x, y, max, lh, lines) {
+  const words = String(s).split(/\s+/); let line = '', n = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? line + ' ' + words[i] : words[i];
+    if (g.measureText(test).width > max && line) {
+      if (n === lines - 1) { fitText(g, line + ' ' + words.slice(i).join(' '), x, y + n * lh, max); return; }
+      g.fillText(line, x, y + n * lh); n++; line = words[i];
+    } else line = test;
+  }
+  if (line) g.fillText(line, x, y + n * lh);
+}
+
+function printGeometry(THREE) {
+  const geo = new THREE.ShapeGeometry(roundedRect(THREE, W - 0.06, H - 0.06, 0.2), 16);
+  const p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / W + 0.5, p.getY(i) / H + 0.5);
+  return geo;
+}
+
+// stand-in for three's RoomEnvironment when a page does not load the addon: a grey box with a few bright panels to reflect
+function simpleRoom(THREE) {
+  const room = new THREE.Scene();
+  room.add(new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({ color: '#4a4f57', side: THREE.BackSide })));
+  const lit = (w, h, x, y, z, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k) })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+  lit(6, 2, 0, 5.5, 0, 6); lit(2.4, 7, -6, 2, 4, 4); lit(3, 4, 7, 1, -2, 3); lit(8, 1.5, 0, -1, -9, 2);
+  room.dispose = () => room.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+  return room;
+}
+
+async function mountCharms(container, items, deps) {
+  const { THREE, RAPIER, RoomEnvironment, createLanyardPhysics } = deps;
+  const theme = Object.assign({ surface: '#0d111d', ink: '#e8ecf6', mute: '#8d96ad', accent: '#00e5ff' }, deps.theme || {});
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = RoomEnvironment ? new RoomEnvironment() : simpleRoom(THREE);
+  const env = pmrem.fromScene(room, 0.04);
+  scene.environment = env.texture; scene.environmentIntensity = 0.7;
+  room.dispose(); pmrem.dispose();
+  scene.add(new THREE.AmbientLight('#e5eaf2', 0.55));
+  const key = new THREE.DirectionalLight('#fffcf4', 2.2); key.position.set(-3.5, 7, 6); scene.add(key);
+  const rimL = new THREE.DirectionalLight('#d9e8ff', 3); rimL.position.set(0, 4, -3); scene.add(rimL);
+
+  const chrome = new THREE.MeshStandardMaterial({ color: '#d4d9e2', metalness: 1, roughness: 0.18 });
+  const rimMat = new THREE.MeshPhysicalMaterial({ color: '#8795a4', metalness: 0.92, roughness: 0.25, clearcoat: 0.75 });
+  const bodyGeo = new THREE.ExtrudeGeometry(roundedRect(THREE, W, H, 0.22), { depth: 0.075, steps: 1, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.009, bevelSegments: 3, curveSegments: 16 });
+  bodyGeo.translate(0, 0, -0.0375);
+  const printGeo = printGeometry(THREE);
+  const LINKS = 26;
+  const linkGeo = new THREE.TorusGeometry(0.085, 0.024, 8, 18);
+  linkGeo.scale(1, 1.55, 1);
+
+  // the rail the chains hang from
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 20), chrome);
+  rail.rotation.z = Math.PI / 2; rail.position.y = ANCHOR_Y; scene.add(rail);
+
+  const charms = [];
+  const imgs = await Promise.all(items.map((it) => loadImage(it.icon)));
+  const n = items.length;
+  for (let i = 0; i < n; i++) {
+    const item = items[i];
+    const root = new THREE.Group();
+    root.position.x = (i - (n - 1) / 2) * SPACING;
+    scene.add(root);
+    const card = new THREE.Group();
+    const body = new THREE.Mesh(bodyGeo, rimMat);
+    const front = new THREE.Mesh(printGeo, new THREE.MeshPhysicalMaterial({ map: faceTexture(THREE, renderer, item, imgs[i], theme, false), metalness: 0.04, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.2, envMapIntensity: 0.15 }));
+    front.position.z = 0.054;
+    const back = new THREE.Mesh(printGeo, new THREE.MeshPhysicalMaterial({ map: faceTexture(THREE, renderer, item, null, theme, true), metalness: 0.04, roughness: 0.5, envMapIntensity: 0.15 }));
+    back.position.z = -0.054; back.rotation.y = Math.PI;
+    // jump ring + bail where the chain meets the charm (physics attaches at y = 2.06 above the centre)
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 10, 24), chrome); ring.position.y = H / 2 + 0.17;
+    const bail = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 16), chrome); bail.rotation.z = Math.PI / 2; bail.position.y = 2.06;
+    card.add(body, front, back, ring, bail);
+    root.add(card);
+    const links = new THREE.InstancedMesh(linkGeo, chrome, LINKS);
+    links.frustumCulled = false; root.add(links);
+    const physics = await createLanyardPhysics({ reducedMotion, RAPIER });
+    const curve = new THREE.CatmullRomCurve3(Array.from({ length: 7 }, () => new THREE.Vector3()), false, 'centripetal');
+    charms.push({ item, root, card, links, physics, curve, hit: [body, front, back] });
+  }
+
+  // chain links along the rope curve, alternating 90 degrees like a real cable chain
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), pos = new THREE.Vector3(), tan = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), twist = new THREE.Quaternion();
+  function drawChain(c) {
+    const pts = c.physics.getRopePoints();
+    c.curve.points = pts.map((p) => new THREE.Vector3(p.x, p.y, p.z));
+    for (let k = 0; k < LINKS; k++) {
+      const t = (k + 0.5) / LINKS;
+      c.curve.getPoint(t, pos); c.curve.getTangent(t, tan);
+      q.setFromUnitVectors(up, tan.normalize());
+      twist.setFromAxisAngle(up, k % 2 ? Math.PI / 2 : 0);
+      q2.copy(q).multiply(twist);
+      m4.compose(pos, q2, one); c.links.setMatrixAt(k, m4);
+    }
+    c.links.instanceMatrix.needsUpdate = true;
+  }
+
+  // layout: fit every charm (anchor to card bottom) into the box
+  function resize() {
+    const w = container.clientWidth || 1, h = container.clientHeight || 1;
+    camera.aspect = w / h;
+    const spanY = ANCHOR_Y - (0.55 - H / 2) + 0.9;            // anchor down to the resting card's bottom, plus swing room
+    const spanX = Math.max(n, 1) * SPACING + 0.6;
+    const vfov = THREE.MathUtils.degToRad(camera.fov);
+    const dH = (spanY / 2) / Math.tan(vfov / 2);
+    const dW = (spanX / 2) / (Math.tan(vfov / 2) * camera.aspect);
+    const d = Math.max(dH, dW);
+    const cy = ANCHOR_Y - spanY / 2 + 0.25;
+    camera.position.set(0, cy, d); camera.lookAt(0, cy, 0);
+    camera.updateProjectionMatrix();
+    rail.scale.y = spanX + 1;
+    renderer.setSize(w, h, false);
+  }
+  const ro = new ResizeObserver(resize); ro.observe(container); resize();
+
+  // input: window-level so the box never blocks the page; only a hit on a charm is taken
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const wp = new THREE.Vector3(), off = new THREE.Vector3();
+  let drag = null;
+  function cast(e) {
+    const r = container.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    let best = null;
+    for (const c of charms) { const h = ray.intersectObjects(c.hit, false)[0]; if (h && (!best || h.distance < best.h.distance)) best = { c, h }; }
+    return best;
+  }
+  function local(c, world) { return c.root.worldToLocal(world.clone()); }
+  const onDown = (e) => {
+    if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const hit = cast(e); if (!hit) return;
+    e.preventDefault();
+    const c = hit.c;
+    plane.constant = -hit.h.point.z;
+    ray.ray.intersectPlane(plane, wp);
+    const lp = local(c, wp);
+    off.copy(lp).sub(c.card.position);
+    c.physics.startDrag(c.card.position);
+    drag = { c, id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+    document.documentElement.style.cursor = 'grabbing';
+  };
+  const onMove = (e) => {
+    if (drag && e.pointerId === drag.id) {
+      drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
+      const r = container.getBoundingClientRect();
+      ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if (ray.ray.intersectPlane(plane, wp)) drag.c.physics.dragTo(local(drag.c, wp).sub(off));
+      return;
+    }
+    if (e.pointerType !== 'mouse') return;
+    const over = !!cast(e);
+    if (over !== hover) { hover = over; document.documentElement.style.cursor = over ? 'grab' : ''; }
+  };
+  let hover = false;
+  const onUp = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    d.c.physics.endDrag();
+    document.documentElement.style.cursor = hover ? 'grab' : '';
+    if (d.moved < 6 && performance.now() - d.t < 450 && typeof d.c.item.onOpen === 'function') d.c.item.onOpen();
+  };
+  addEventListener('pointerdown', onDown, { passive: false });
+  addEventListener('pointermove', onMove);
+  addEventListener('pointerup', onUp);
+  addEventListener('pointercancel', onUp);
+
+  // a gentle start: each charm gets a small sideways nudge so the row settles in, not all in lockstep
+  if (!reducedMotion) charms.forEach((c, i) => { c.physics.startDrag({ x: 0, y: 0.55, z: 0 }); c.physics.dragTo({ x: (i % 2 ? 0.7 : -0.7), y: 0.9, z: 0.4 }); setTimeout(() => c.physics.endDrag(), 160 + i * 60); });
+
+  let visible = true;
+  const io = new IntersectionObserver((en) => { visible = en[0].isIntersecting; }); io.observe(container);
+  let last = 0, raf = 0, disposed = false;
+  function frame(t) {
+    if (disposed) return;
+    const dt = last ? Math.min((t - last) / 1000, 1 / 30) : 1 / 60; last = t;
+    if (visible && !document.hidden) {
+      for (const c of charms) {
+        c.physics.step(dt);
+        const pose = c.physics.getCardTransform();
+        c.card.position.set(pose.position.x, pose.position.y, pose.position.z);
+        c.card.quaternion.set(pose.quaternion.x, pose.quaternion.y, pose.quaternion.z, pose.quaternion.w);
+        drawChain(c);
+      }
+      renderer.render(scene, camera);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+
+  return {
+    dispose() {
+      disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      removeEventListener('pointerdown', onDown); removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
+      document.documentElement.style.cursor = '';
+      scene.traverse((o) => { o.geometry && o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => { m.map && m.map.dispose(); m.dispose(); }); });
+      charms.forEach((c) => c.physics.dispose()); env.dispose(); renderer.dispose(); renderer.domElement.remove();
+    },
+  };
+}
+
+  try {
+    const [THREE, RAPIER] = await Promise.all([
+      import('https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js'),
+      import('https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs').then((m) => m.default),
+    ]);
+    const stage = document.getElementById('stage'); if (!stage) return;
+    const st = document.createElement('style');
+    st.textContent = '.ks-charms{position:absolute;right:3vw;top:max(300px,36vh);width:min(30vw,440px);height:min(38vh,360px);z-index:4;pointer-events:none}';
+    document.head.appendChild(st);
+    const box = document.createElement('div'); box.className = 'ks-charms'; box.setAttribute('aria-hidden', 'true'); stage.appendChild(box);
+    const go = (id) => () => { const t = document.querySelector(id); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+    const cs = getComputedStyle(document.documentElement), v = (n, d) => (cs.getPropertyValue(n).trim() || d);
+    await mountCharms(box, [
+      { label: 'Pixtective', sub: 'iPhone app, in App Review', icon: 'media/pixtective-icon.webp', onOpen: go('#app'), backText: 'Click to see the app' },
+      { label: 'Larkworks', sub: 'AI video studio, three channels', icon: 'media/chan-little-wonders.webp', onOpen: go('#lark'), backText: 'Click to see the studio' },
+      { label: 'Kyvern', sub: 'My local AI assistant', glyph: 'K', onOpen: go('#kyvern'), backText: 'Click to meet Kyvern' },
+    ], { THREE, RAPIER, RoomEnvironment: null, createLanyardPhysics: PHYS.createLanyardPhysics,
+         theme: { surface: v('--deep', '#11212D'), ink: v('--paper', '#E4E8E7'), mute: v('--mist', '#9BA8AB'), accent: v('--amber', '#FFB36B'), font: 'Figtree, system-ui, sans-serif' } });
+  } catch (e) { console.warn('Hero charms did not load:', e && e.message); }
+})();
+if (fxOn('cursor')) {
+/* Kyvern cursor image shaders (kyvern-ui lane, 2026-11-29). INDEX section 47, from demos/cursor-image-shaders.html (melt + prism modes),
+   toned down to a subtle hover effect. Plain WebGL, no libraries. ONE canvas and ONE WebGL context per page: it is laid over whichever
+   matching <img> the pointer is on, and removed when the pointer leaves. The image underneath is never changed; pointer events pass through.
+   Usage (only when a switch is on, see kyvern-ui\UI-FX.md):
+     KxCursorFX.watch('.forms img', 'melt', { strength: .6 });   // modes: 'melt' (liquid pull + click ripple), 'prism' (rainbow split)
+   prefers-reduced-motion: does nothing. */
+(function () {
+  'use strict';
+  if (window.KxCursorFX) return;
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var VS = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p*.5+.5; gl_Position = vec4(p,0.,1.); }';
+  var FS = [
+    'precision highp float;',
+    'varying vec2 vUv;',
+    'uniform sampler2D uTex; uniform vec2 uRes, uMouse, uClickPos; uniform vec2 uTrail[6];',
+    'uniform float uTime, uClick, uImgAspect, uCover, uAmt, uFade; uniform int uMode;',
+    'vec2 toImg(vec2 s){ if (uCover < .5) return s; float sa = uRes.x/uRes.y; vec2 u = s - .5;',
+    '  if (sa > uImgAspect) u.y *= uImgAspect/sa; else u.x *= sa/uImgAspect; return u + .5; }',
+    'vec3 img(vec2 s){ return texture2D(uTex, clamp(toImg(s), 0., 1.)).rgb; }',
+    'vec2 asp(vec2 v){ return vec2(v.x*uRes.x/uRes.y, v.y); }',
+    'vec3 hue(float h){ return clamp(abs(mod(h*6.+vec3(0,4,2),6.)-3.)-1., 0., 1.); }',
+    'void main(){',
+    '  vec2 s = vUv; vec3 col; vec2 dm = asp(s - uMouse); float dist = length(dm);',
+    '  if (uMode == 0) {',   /* MELT */
+    '    float pull = exp(-dist*dist*22.) * uAmt;',
+    '    vec2 uv = s - (s - uMouse)*pull*.30;',
+    '    float rc = length(asp(s - uClickPos));',
+    '    float w = sin(rc*55. - uClick*16.)*exp(-uClick*1.6)*exp(-rc*4.)*step(0., uClick);',
+    '    uv += normalize(s - uClickPos + 1e-5)*w*.010*uAmt;',
+    '    col = img(uv);',
+    '    float spec = pow(max(0., 1. - abs(dist - .12)*9.), 3.)*pull*1.1 + max(0., w)*.8*uAmt;',
+    '    col += spec*vec3(.95,.97,1.)*smoothstep(.05,.4,dot(col,vec3(.33)));',
+    '  } else {',   /* PRISM */
+    '    float k = exp(-dist*dist*30.);',
+    '    for (int i = 0; i < 6; i++) { vec2 d = asp(s - uTrail[i]); k += exp(-dot(d,d)*90.)*(1. - float(i)/6.)*.4; }',
+    '    k *= uAmt; vec2 dir = normalize(s - uMouse + 1e-5); float amt = k*.03; vec3 c = vec3(0.);',
+    '    for (int i = 0; i < 7; i++) { float f = float(i)/6.; c += img(s + dir*amt*(f-.5)*2.)*hue(f*.85); }',
+    '    col = c / vec3(2.45, 2.3, 2.45);',
+    '    col += hue(fract(atan(dm.y, dm.x)/6.2832 + dist*3. - uTime*.15))*k*.12;',
+    '  }',
+    '  gl_FragColor = vec4(col, uFade);',
+    '}'].join('\n');
+
+  var cv, gl, u, cur = null, raf = 0, texCache = new WeakMap(), t0 = performance.now();
+  var mouse = [.5, .5], target = [.5, .5], clickPos = [.5, .5], clickT = -1e3, fade = 0, fadeTo = 0, trail = [];
+  for (var i = 0; i < 6; i++) trail.push([.5, .5]);
+  function now() { return (performance.now() - t0) / 1000; }
+
+  function init() {
+    if (gl) return true;
+    cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.className = 'kxcfx';
+    cv.style.cssText = 'position:absolute;pointer-events:none;display:block;z-index:1;opacity:1';
+    gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: false });
+    if (!gl) return false;
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    function U(n) { return gl.getUniformLocation(pr, n); }
+    u = { res: U('uRes'), mouse: U('uMouse'), click: U('uClick'), clickPos: U('uClickPos'), trail: U('uTrail'), time: U('uTime'), aspect: U('uImgAspect'), cover: U('uCover'), amt: U('uAmt'), fade: U('uFade'), mode: U('uMode'), tex: U('uTex') };
+    gl.uniform1i(u.tex, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
+  }
+  function texFor(im) {
+    var t = texCache.get(im); if (t) return t;
+    t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    // draw through a 2D canvas first: works for SVG/data-URI icons too, and caps the texture at 1024 px
+    var sc = Math.min(1, 1024 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc));
+    try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); }
+    catch (e) { gl.deleteTexture(t); return null; }   // cross-origin image: skip quietly
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); });
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    texCache.set(im, t); return t;
+  }
+  function pt(e, im) { var r = im.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height]; }
+
+  function place() {
+    var im = cur.img, par = im.offsetParent; if (!par) return false;
+    if (cv.parentNode !== par) par.appendChild(cv);
+    var a = im.getBoundingClientRect(), b = par.getBoundingClientRect();
+    var x = a.left - b.left - par.clientLeft + par.scrollLeft, y = a.top - b.top - par.clientTop + par.scrollTop;
+    cv.style.left = x + 'px'; cv.style.top = y + 'px'; cv.style.width = a.width + 'px'; cv.style.height = a.height + 'px';
+    cv.style.borderRadius = getComputedStyle(im).borderRadius;
+    var d = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(a.width * d)), h = Math.max(1, Math.round(a.height * d));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+    return true;
+  }
+  function frame() {
+    raf = 0;
+    if (!cur || !cur.img.isConnected) { stop(); return; }
+    var t = now(), dt = 1 / 60;
+    var ease = 1 - Math.pow(.0005, dt);
+    mouse[0] += (target[0] - mouse[0]) * ease; mouse[1] += (target[1] - mouse[1]) * ease;
+    trail.pop(); trail.unshift(mouse.slice());
+    fade += (fadeTo - fade) * .18;
+    if (fadeTo === 0 && fade < .02) { stop(); return; }
+    if (!place()) { stop(); return; }
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cur.tex);
+    var im = cur.img;
+    gl.uniform2f(u.res, cv.width, cv.height); gl.uniform2fv(u.mouse, mouse); gl.uniform2fv(u.clickPos, clickPos);
+    gl.uniform2fv(u.trail, [].concat.apply([], trail)); gl.uniform1f(u.time, t); gl.uniform1f(u.click, t - clickT);
+    gl.uniform1f(u.aspect, (im.naturalWidth || 1) / (im.naturalHeight || 1)); gl.uniform1f(u.cover, cur.cover ? 1 : 0);
+    gl.uniform1f(u.amt, cur.strength); gl.uniform1f(u.fade, Math.min(1, fade)); gl.uniform1i(u.mode, cur.mode === 'prism' ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; cur = null; fade = 0; if (cv && cv.parentNode) cv.parentNode.removeChild(cv); }
+  function start(im, cfg, e) {
+    if (!im.complete || !im.naturalWidth) return;
+    if (!init()) return;
+    var tex = texFor(im); if (!tex) return;
+    var p = pt(e, im);
+    if (!cur || cur.img !== im) { mouse = p.slice(); for (var i = 0; i < 6; i++) trail[i] = p.slice(); fade = 0; }
+    target = p;
+    cur = { img: im, tex: tex, mode: cfg.mode, strength: cfg.strength, cover: /cover/.test(getComputedStyle(im).objectFit) };
+    fadeTo = 1;
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  var rules = [];
+  function match(el) { for (var i = 0; i < rules.length; i++) if (el && el.matches && el.matches(rules[i].sel)) return rules[i]; return null; }
+  function hit(e) {   // the <img> under the pointer, even when an overlay (link, caption) sits on top of it
+    var el = e.target, r = match(el); if (r) return { img: el, cfg: r };
+    for (var i = 0; i < rules.length; i++) {
+      var list = document.querySelectorAll(rules[i].sel);
+      for (var j = 0; j < list.length; j++) { var b = list[j].getBoundingClientRect(); if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom && list[j].contains(el) === false && (list[j].parentNode && list[j].parentNode.contains(el))) return { img: list[j], cfg: rules[i] }; }
+    }
+    return null;
+  }
+  var bound = false;
+  function bind() {
+    if (bound) return; bound = true;
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var h = hit(e);
+      if (h) start(h.img, h.cfg, e);
+      else if (cur) { target = target; fadeTo = 0; }
+    }, { passive: true });
+    document.addEventListener('pointerdown', function (e) { if (cur && hit(e)) { clickPos = pt(e, cur.img); clickT = now(); } }, { passive: true });
+    document.addEventListener('scroll', function () { if (cur) fadeTo = 0; }, { passive: true, capture: true });
+  }
+  window.KxCursorFX = {
+    watch: function (sel, mode, opts) {
+      if (RM) return false;
+      rules.push({ sel: sel, mode: mode === 'prism' ? 'prism' : 'melt', strength: (opts && opts.strength) || .6 });
+      bind(); return true;
+    },
+    stop: function () { rules = []; stop(); }
+  };
+})();
+
+  window.KxCursorFX.watch('.forms img', 'melt', { strength: .6 });
+}
+</script>
 </body>
 </html>
