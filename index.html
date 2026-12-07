@@ -593,6 +593,17 @@ main>section>.wrap>.piece{border-top:0}
 .melt{position:absolute;pointer-events:none;opacity:0;transition:opacity .25s linear;z-index:2}
 .melt.on{opacity:1}
 .forms li,.row.chan{position:relative}
+
+/* the request flow lights up step by step, like a beam travelling along it (idea from Magic UI's animated beam, MIT; my own code) */
+.flow li{transition:color .25s linear,text-shadow .25s linear}
+.flow li+li::before{transition:color .25s linear}
+.flow li.lit,.flow li.lit::before{color:var(--amber)}
+.flow li.lit{text-shadow:0 0 12px rgb(255 179 107/.55)}
+/* the contact heading gathers from particles the first time it comes into view (from my own Point Gather demo) */
+.contact{position:relative}
+.gather{position:absolute;pointer-events:none;z-index:2}
+#shiph span{transition:opacity .9s linear}
+#shiph.wait span{opacity:0}
 </style>
 </head>
 <body>
@@ -758,7 +769,7 @@ main>section>.wrap>.piece{border-top:0}
         <div>
           <h4>Next, and his one rule</h4>
           <p class="small dim" style="margin-top:var(--s-3)">Next is working inside more apps. He may look around freely, but he asks before he closes or changes anything. Try the rule:</p>
-          <ol class="flow small dim" style="margin-top:var(--s-3)" aria-label="How a spoken request travels through Kyvern"><li>Mic</li><li>Whisper</li><li>Guard</li><li>Local model</li><li>Tools</li><li>Kokoro voice</li></ol>
+          <ol class="flow small dim" id="kflow" style="margin-top:var(--s-3)" aria-label="How a spoken request travels through Kyvern"><li>Mic</li><li>Whisper</li><li>Guard</li><li>Local model</li><li>Tools</li><li>Kokoro voice</li></ol>
           <div class="cta" style="margin-top:var(--s-4)"><button class="btn primary" id="ask1" type="button">Ask Kyvern to delete a file</button><button class="btn" id="ask2" type="button">Ask it to open a folder</button></div>
           <div class="ask" id="askbox" style="margin-top:var(--s-4)" hidden><p class="label">Kyvern needs your OK</p><p style="margin-top:var(--s-2)">Delete <b>old_renders/draft_03.mp4</b>? This can't be undone.</p><div class="cta" style="margin-top:var(--s-3)"><button class="btn primary" id="allow" type="button">Allow once</button><button class="btn" id="deny" type="button">Not now</button></div></div>
           <p class="klog" id="klog" style="margin-top:var(--s-4)" aria-live="polite">Guardrail: browse freely. Delete, install or touch sensitive items only after a yes.</p>
@@ -879,7 +890,7 @@ main>section>.wrap>.piece{border-top:0}
 
 <section id="contact" class="contact">
   <div class="wrap">
-    <h2>Let's make AI ship.</h2>
+    <h2 id="shiph">Let's make AI ship.</h2>
     <p class="sub"><b>Contact.</b> Open to remote roles in AI automation, AI operations, AI content production, and AI training or data annotation.</p>
     <div class="lines">
       <div class="line"><a class="mail" id="email" href="mailto:karl@karlsalvador.com">karl@karlsalvador.com</a><button class="btn primary" id="copy" type="button">Copy email</button></div>
@@ -1217,6 +1228,56 @@ document.addEventListener('DOMContentLoaded', () => {
     img.addEventListener('pointerdown', e => { if (cur === img) { click = at(e); clickT = now(); } });
     img.addEventListener('pointerleave', () => { if (cur !== img) return; cv.classList.remove('on'); cur = null; });
   });
+})();
+</script>
+<script>
+/* Kyvern's flow line lights step by step: slowly while it is on screen, and once more each time a request button is pressed.
+   The contact heading gathers from particles once. Both stay still for reduced motion. */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const flow = document.getElementById('kflow');
+  if (flow) {
+    const steps = [...flow.children]; let timers = [], seen = false, loop = 0;
+    const run = () => { timers.forEach(clearTimeout); timers = []; steps.forEach(l => l.classList.remove('lit'));
+      steps.forEach((l, k) => { timers.push(setTimeout(() => l.classList.add('lit'), k * 260)); timers.push(setTimeout(() => l.classList.remove('lit'), k * 260 + 700)); }); };
+    ['ask1', 'ask2'].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener('click', run); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; clearInterval(loop);
+      if (seen) { run(); loop = setInterval(() => { if (!document.hidden) run(); }, 6000); } }, {threshold: .6}).observe(flow);
+  }
+
+  const h = document.getElementById('shiph');
+  if (!h || !('IntersectionObserver' in window)) return;
+  const text = h.textContent; h.innerHTML = text.split(' ').map(w => '<span>' + w + '</span>').join(' ');
+  h.classList.add('wait');
+  let done = false;
+  const go = () => {
+    if (done) return; done = true;
+    const box = h.closest('.contact'), br = box.getBoundingClientRect(), hr = h.getBoundingClientRect(), cs = getComputedStyle(h);
+    const d = Math.min(devicePixelRatio || 1, 2), pad = 40, W = Math.round(hr.width + pad * 2), H = Math.round(hr.height + pad * 2);
+    const cv = document.createElement('canvas'); cv.className = 'gather'; cv.setAttribute('aria-hidden', 'true');
+    cv.width = W * d; cv.height = H * d; Object.assign(cv.style, {left: (hr.left - br.left - pad) + 'px', top: (hr.top - br.top - pad) + 'px', width: W + 'px', height: H + 'px'});
+    const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height; const o = off.getContext('2d');
+    o.scale(d, d); o.font = '400 ' + cs.fontSize + ' ' + cs.fontFamily; o.textBaseline = 'alphabetic'; o.fillStyle = '#fff';
+    try { o.letterSpacing = cs.letterSpacing; } catch (e) {}
+    const asc = parseFloat(cs.fontSize) * .8;
+    [...h.children].forEach(sp => { const r = sp.getBoundingClientRect(); o.fillText(sp.textContent.toUpperCase(), r.left - hr.left + pad, r.top - hr.top + pad + (r.height - parseFloat(cs.fontSize)) / 2 + asc); });
+    const px = o.getImageData(0, 0, off.width, off.height).data, pts = [], step = Math.max(3, Math.round(3 * d));
+    for (let y = 0; y < off.height; y += step) for (let x = 0; x < off.width; x += step) if (px[(y * off.width + x) * 4 + 3] > 120) pts.push([x, y]);
+    if (!pts.length) { h.classList.remove('wait'); return; }
+    const ps = pts.map(([x, y]) => ({x: Math.random() * cv.width, y: Math.random() * cv.height, tx: x, ty: y, dl: Math.random() * .35, amb: Math.random() < .12}));
+    box.append(cv); const c = cv.getContext('2d'), t0 = performance.now(), T = 1.6;
+    const ease = k => 1 - Math.pow(1 - k, 3);
+    const frame = now => { const t = (now - t0) / 1000; c.clearRect(0, 0, cv.width, cv.height);
+      for (const p of ps) { const k = ease(Math.max(0, Math.min(1, (t - p.dl) / T))); const x = p.x + (p.tx - p.x) * k, y = p.y + (p.ty - p.y) * k;
+        c.fillStyle = p.amb ? 'rgba(255,179,107,.95)' : 'rgba(228,232,231,.9)'; c.fillRect(x, y, step * .7, step * .7); }
+      if (t > T + .35 && h.classList.contains('wait')) h.classList.remove('wait');
+      if (t > T + .35) cv.style.opacity = String(Math.max(0, 1 - (t - T - .35) / .9));
+      if (t < T + 1.3) requestAnimationFrame(frame); else cv.remove(); };
+    requestAnimationFrame(frame);
+  };
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(go); } }, {threshold: .5});
+  io.observe(h);
+  setTimeout(() => { if (!done && h.getBoundingClientRect().top < innerHeight) {} }, 0);
 })();
 </script>
 <script>
