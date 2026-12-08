@@ -4,7 +4,8 @@ This page uses the following third-party work. Everything else is Karl Salvador'
 
 | What | Where it is used | Licence | Source |
 |---|---|---|---|
-| GSAP 3.12.5 and ScrollTrigger | The scroll-driven film in the hero | GSAP Standard Licence (free, including commercial use) | https://gsap.com , loaded from cdnjs.cloudflare.com |
+| GSAP 3.13.0, ScrollTrigger and SplitText | The scroll-driven film in the hero and the section titles | GSAP Standard Licence (free, including commercial use) | https://gsap.com , loaded from cdnjs.cloudflare.com |
+| Lenis 1.3.27 | Smooth scrolling | MIT | https://github.com/darkroomengineering/lenis , loaded from cdn.jsdelivr.net |
 | Paper Shaders 0.0.82 (GrainGradient) | The still amber light leak in the hero | Apache-2.0 | https://github.com/paper-design/shaders , loaded from cdn.jsdelivr.net |
 | Syne | Headlines | SIL Open Font Licence 1.1 | Google Fonts |
 | Figtree | Body text | SIL Open Font Licence 1.1 | Google Fonts |
