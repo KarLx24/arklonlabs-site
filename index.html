@@ -604,6 +604,13 @@ main>section>.wrap>.piece{border-top:0}
 .gather{position:absolute;pointer-events:none;z-index:2}
 #shiph span{transition:opacity .9s linear}
 #shiph.wait span{opacity:0}
+/* redo, 2026-12-08 (Karl picked Screen Well + Photo Field): the backdrop is a live 3D field of Kyvern's wallpaper renders that
+   changes shape with each chapter, and the work turns in a 3D well of screens that the page scroll dives into */
+.wall iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:var(--void)}
+.wall>b{background:linear-gradient(180deg,rgb(4 9 13/.18),rgb(4 9 13/0) 30%,rgb(4 9 13/0) 70%,rgb(4 9 13/.24))}
+.shot.live.well{aspect-ratio:16/9;background:#05060a}
+.shot.live.well iframe{transition:opacity .9s linear}
+@media (max-width:700px){.shot.live.well{aspect-ratio:4/5}}
 /* smooth scrolling (Lenis) and section titles that build letter by letter (GSAP SplitText). Karl's picks 1 and 2, 2026-12-07 */
 html.lenis,html.lenis body{height:auto}
 html.lenis.lenis-smooth{scroll-behavior:auto!important}
@@ -629,7 +636,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   </div>
 </nav>
 
-<div class="wall" id="wall" aria-hidden="true"><div class="wl on" style="background-image:url(media/wp/leviathan.webp)"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video></div><div class="wl"><video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video></div><b></b></div>
+<div class="wall" id="wall" aria-hidden="true"><iframe id="pf" src="alive/photo-field.html" title="" tabindex="-1"></iframe><b></b></div>
 <header class="hero" id="top">
   <div class="stage" id="stage">
     <div class="frame" id="frame">
@@ -701,6 +708,13 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
       <h2>Built with an AI partner</h2>
       <p class="sub"><b>What I create with Claude.</b> I set the direction, test the results and make the calls. Claude is my pair-programmer and production partner. These are the things we have made together.</p>
     </div>
+
+    <article class="piece" id="well">
+      <p class="meta small"><span class="state" style="--c:var(--ok)">Live 3D</span><span>three.js</span><span>8 pieces of work</span></p>
+      <h3>All of it, in one well</h3>
+      <figure class="shot live well" id="wellStage"><iframe data-src="alive/screen-well.html#embed" title="A 3D well of screens holding Karl's work. Scroll the page to dive, click a screen to open it" allow="autoplay"></iframe></figure>
+      <p class="note small">Scroll the page to dive down the well. Click any screen to pull it off the wall, then open its case study.</p>
+    </article>
 
     <article class="piece pix" id="app">
       <div>
@@ -908,7 +922,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 </section>
 </main>
 
-<footer><div class="wrap small"><p>Karl Salvador, Cleveland, Ohio. Built with my companions Fragment, Kyvern and Antares.</p><p>Motion by GSAP and Lenis, light leak by Paper Shaders, type by Exo 2, Figtree and JetBrains Mono. <a href="THIRD_PARTY_NOTICES.md">Licences</a></p></div></footer>
+<footer><div class="wrap small"><p>Karl Salvador, Cleveland, Ohio. Built with my companions Fragment, Kyvern and Antares.</p><p>Motion by GSAP and Lenis, the well by three.js, light leak by Paper Shaders, type by Exo 2, Figtree and JetBrains Mono. <a href="THIRD_PARTY_NOTICES.md">Licences</a></p></div></footer>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
@@ -1315,33 +1329,36 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <script>
-/* One live backdrop for the whole page. Leviathan first, then the others in turn: each holds about 25 s, the next is loaded
-   before a 2.5 s crossfade, and only the current and incoming loops are ever loaded. Phones and data saver get the stills
-   with the same crossfade; reduced motion gets the Leviathan still alone. Refraction for the glass is added where supported. */
+/* The Photo Field behind the whole page: it takes a new shape for each chapter (helix at the top, a floor under the skills,
+   a row for the app, and so on). Phones and data saver get the same field with fewer cards. Then the Screen Well: it loads when
+   it comes near, and the page scroll drives its dive. Refraction for the glass is added where supported. */
 (() => {
-  const wall = document.getElementById('wall'); if (!wall) return;
-  const VID = ['media/wp/leviathan.mp4', 'media/wp/station.mp4', 'media/wp/armada.mp4', 'media/wp/pulp.mp4', 'media/wp/violet.mp4', 'media/wp/gate.mp4'];
-  const PIC = ['media/wp/leviathan.webp', 'media/wp/station.webp', 'media/wp/armada.webp', 'media/wp/pulp.webp', 'media/wp/violet.webp', 'media/wp/gate.webp'];
-  const HOLD = 25000, FADE = 2500;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pf = document.getElementById('pf'); if (!pf) return;
   const still = matchMedia('(max-width:700px)').matches || !!(navigator.connection && navigator.connection.saveData);
-  const layers = [...wall.querySelectorAll('.wl')]; let cur = 0, idx = 0, timer = 0;
-  const vid = l => l.querySelector('video');
-  const play = l => { const v = vid(l); if (still || reduce || !v.getAttribute('src') || document.hidden) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-  const arm = (l, i) => new Promise(res => {
-    const v = vid(l); let done = false; const ok = () => { if (!done) { done = true; res(); } };
-    const im = new Image(); im.onload = im.onerror = () => { l.style.backgroundImage = 'url(' + PIC[i] + ')'; if (still || reduce) ok(); }; im.src = PIC[i];
-    v.classList.remove('on');
-    if (still || reduce) return;
-    v.addEventListener('playing', () => { v.classList.add('on'); ok(); }, {once: true});
-    v.muted = true; v.src = VID[i]; play(l); setTimeout(ok, 5000);
-  });
-  const drop = l => { const v = vid(l); v.pause(); v.classList.remove('on'); v.removeAttribute('src'); v.load(); };
-  const next = () => { const to = layers[1 - cur], from = layers[cur]; idx = (idx + 1) % VID.length;
-    arm(to, idx).then(() => { to.classList.add('on'); from.classList.remove('on'); cur = 1 - cur; setTimeout(() => drop(from), FADE + 200); timer = setTimeout(next, HOLD); }); };
-  arm(layers[0], 0);
-  if (!reduce) timer = setTimeout(next, HOLD);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) layers.forEach(l => vid(l).pause()); else play(layers[cur]); });
+  const MAP = [['top', 'helix'], ['can', 'iso'], ['made', 'row'], ['well', 'ribbon'], ['app', 'row'], ['bitsy', 'cloud'], ['kyvern', 'orb'], ['sentinelview', 'fan'],
+    ['sentinel', 'helix'], ['lark', 'iso'], ['next', 'fan'], ['wip', 'orb'], ['cases', 'cloud'], ['contact', 'ribbon']]
+    .map(([id, m]) => [document.getElementById(id), m]).filter(x => x[0]);
+  let mode = 'helix', busy = 0;
+  const send = m => { try { pf.contentWindow.postMessage({kxMode: m}, '*'); } catch (e) {} };
+  const pick = () => { busy = 0; const mid = innerHeight * .45; let m = 'helix';
+    for (const [el, k] of MAP) { if (el.getBoundingClientRect().top <= mid) m = k; }
+    if (m !== mode) { mode = m; send(m); } };
+  pf.addEventListener('load', () => send(mode));
+  addEventListener('scroll', () => { if (!busy) busy = requestAnimationFrame(pick); }, {passive: true});
+  pick();
+
+  const ws = document.getElementById('wellStage'), wf = ws && ws.querySelector('iframe');
+  if (wf) {
+    let on = false, raf = 0;
+    const tell = () => { raf = 0; if (!on) return; const r = ws.getBoundingClientRect(), vh = innerHeight;
+      try { wf.contentWindow.postMessage({kxWell: (vh - r.top) / (vh + r.height)}, '*'); } catch (e) {} };
+    const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !wf.src) { wf.src = wf.dataset.src; near.disconnect(); } }, {rootMargin: '900px 0px'});
+    near.observe(ws);
+    wf.addEventListener('load', () => { on = true; ws.classList.add('on', 'hot'); tell(); });
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tell); }, {passive: true});
+    addEventListener('resize', tell);
+    addEventListener('message', e => { if (e.source === wf.contentWindow && e.data === 'kx-contact') { const c = document.getElementById('contact'); if (c) c.scrollIntoView({behavior: 'smooth'}); } });
+  }
 
   /* real refraction at the glass rim: an SVG displacement map used as a backdrop filter (Chromium only, panels of ordinary size) */
   const ua = navigator.userAgent;
