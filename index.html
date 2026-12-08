@@ -608,9 +608,21 @@ main>section>.wrap>.piece{border-top:0}
    changes shape with each chapter, and the work turns in a 3D well of screens that the page scroll dives into */
 .wall iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;background:var(--void)}
 .wall>b{background:linear-gradient(180deg,rgb(4 9 13/.18),rgb(4 9 13/0) 30%,rgb(4 9 13/0) 70%,rgb(4 9 13/.24))}
-.shot.live.well{aspect-ratio:16/9;background:#05060a}
 .shot.live.well iframe{transition:opacity .9s linear}
-@media (max-width:700px){.shot.live.well{aspect-ratio:4/5}}
+/* Photo Field + Screen Well layout (Karl, 2026-12-08: "change the website format to fit photo field and screen well", every
+   element and animation kept). The field fills the screen behind the page and slides to whichever side is open; each card sits
+   left or right of it; the well is a full-width window after the film. Under 1100 px the cards take the full width again. */
+main>section>.wrap{max-width:1760px}
+@media (min-width:1101px){
+  main>section>.wrap>*{width:min(1040px,70%)}
+  main>section>.wrap>.l{margin-right:auto!important;margin-left:0!important}
+  main>section>.wrap>.r{margin-left:auto!important;margin-right:0!important}
+}
+main>section.win{padding:var(--sp-sec) 0 calc(var(--sp-sec)/2)!important;position:relative}
+.shot.live.well{margin:0!important;width:100%;aspect-ratio:auto;height:92vh;height:92svh;min-height:520px;border-radius:0;box-shadow:0 0 0 1px rgb(255 255 255/.22),0 30px 80px -30px rgb(0 0 0/.9)}
+.shot.live.well::before{inset:14px;background-size:10px 10px}
+.wellcap{position:absolute;right:var(--pad);bottom:calc(var(--sp-sec)/2 + 18px);z-index:3;color:var(--mist);pointer-events:none;text-shadow:0 1px 3px rgb(0 0 0/.8)}
+@media (max-width:700px){.shot.live.well{height:80svh;min-height:0}.wellcap{display:none}}
 /* smooth scrolling (Lenis) and section titles that build letter by letter (GSAP SplitText). Karl's picks 1 and 2, 2026-12-07 */
 html.lenis,html.lenis body{height:auto}
 html.lenis.lenis-smooth{scroll-behavior:auto!important}
@@ -684,39 +696,36 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 </header>
 
 <main id="main">
+<section class="win" id="well" aria-label="The work, in motion: a 3D well of screens">
+  <figure class="shot live well" id="wellStage"><iframe data-src="alive/screen-well.html#embed" title="A 3D well of screens holding Karl's work. Scroll the page to dive, click a screen to open it" allow="autoplay"></iframe></figure>
+  <p class="wellcap label">Scroll to dive. Click any screen to open it.</p>
+</section>
 
 <section id="can">
   <div class="wrap">
-    <div class="head">
+    <div class="r head">
       <h2>Four things I'm good at</h2>
       <p class="sub"><b>What I can do.</b> My research job taught me to check everything, because one wrong record means a wrong order. I bring that habit to every AI project.</p>
     </div>
     <!-- impeccable-disable cramped-padding: false positive from the phone rule; these columns have 24px side padding on desktop and stack with 24px top padding on phones -->
-    <div class="can">
+    <div class="r can">
       <div><span class="label">A</span><h3 class="h4">AI &amp; automation</h3><p class="small">I run whole projects from Claude Code, write reusable prompts and skills, and connect tools like Notion and ElevenLabs straight into my AI assistants.</p><ul class="skills" data-g="ai" aria-label="AI and automation skills"></ul></div>
       <div><span class="label">B</span><h3 class="h4">Generative media</h3><p class="small">I make consistent characters, images, video and voices with ComfyUI, Seedance and ElevenLabs, and I check every frame before I pay for a render.</p><ul class="skills" data-g="media" aria-label="Generative media skills"></ul></div>
       <div><span class="label">C</span><h3 class="h4">Research &amp; data</h3><p class="small">Seven years of property research across many U.S. states, plus Power Query and Excel to clean and merge large datasets.</p><ul class="skills" data-g="data" aria-label="Research and data skills"></ul></div>
       <div><span class="label">D</span><h3 class="h4">Shipping products</h3><p class="small">I took an app from idea to the App Store: product direction, testing on real posts, hosting, privacy and the store listing.</p><ul class="skills" data-g="code" aria-label="Code and shipping skills"></ul></div>
     </div>
-    <div class="skillnote" id="skillnote" aria-live="polite"></div>
+    <div class="r skillnote" id="skillnote" aria-live="polite"></div>
   </div>
 </section>
 
 <section id="made">
   <div class="wrap">
-    <div class="head">
+    <div class="l head">
       <h2>Built with an AI partner</h2>
       <p class="sub"><b>What I create with Claude.</b> I set the direction, test the results and make the calls. Claude is my pair-programmer and production partner. These are the things we have made together.</p>
     </div>
 
-    <article class="piece" id="well">
-      <p class="meta small"><span class="state" style="--c:var(--ok)">Live 3D</span><span>three.js</span><span>8 pieces of work</span></p>
-      <h3>All of it, in one well</h3>
-      <figure class="shot live well" id="wellStage"><iframe data-src="alive/screen-well.html#embed" title="A 3D well of screens holding Karl's work. Scroll the page to dive, click a screen to open it" allow="autoplay"></iframe></figure>
-      <p class="note small">Scroll the page to dive down the well. Click any screen to pull it off the wall, then open its case study.</p>
-    </article>
-
-    <article class="piece pix" id="app">
+    <article class="r piece pix" id="app">
       <div>
         <p class="meta small"><span class="state" style="--c:var(--ok)">Live on the App Store, version 1.2</span><span>iPhone app + web tool</span><span>Free, with an optional Plus plan</span></p>
         <h3><img class="appicon" src="media/pixtective-icon.webp" width="96" height="96" alt="" decoding="async">Pixtective</h3>
@@ -737,7 +746,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
       </div>
     </article>
 
-    <article class="piece" id="bitsy">
+    <article class="l piece" id="bitsy">
       <p class="meta small"><span class="state" style="--c:var(--ok)">Live demo</span><span>three.js</span><span>6 forms</span></p>
       <h3>Bitsy BT-8</h3>
       <figure class="shot live" id="bitsyStage"><img src="media/bitsy-cube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Bitsy BT-8, a white armoured robot cube, in its interactive 3D viewer with form and colour controls"><button class="btn livego" id="bitsyGo" type="button" hidden>Tap to play with Bitsy</button></figure>
@@ -755,7 +764,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     </article>
 
 
-    <article class="piece" id="kyvern">
+    <article class="r piece" id="kyvern">
       <div class="cols">
         <div>
           <p class="meta small"><span class="state" style="--c:var(--ok)">Working, and still being improved</span><span>Wake word "Kybernox"</span><span>LM Studio</span><span>RTX 4070 Ti</span></p>
@@ -796,7 +805,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
         </div>
       </div>
     </article>
-    <article class="piece" id="sentinelview">
+    <article class="l piece" id="sentinelview">
       <p class="meta small"><span class="state" style="--c:var(--ok)">Live</span><span>three.js</span><span>25 parts</span></p>
       <h3>Kyvern Sentinel</h3>
       <figure class="shot live" id="sentinelStage" data-frame="https://kyvern.sentinel.arklonlabs.com/" data-txt="sentinel/viewer.txt" data-base="sentinel/" data-name="the Sentinel"><img src="media/sentinel-live.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The Kyvern Sentinel page: a black and gold winged robot standing guard, with a part list on the left and machinery readings on the right"><button class="btn livego" id="sentinelGo" type="button" hidden>Tap to play with the Sentinel</button></figure>
@@ -806,7 +815,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
         <p class="body">Kyvern's robot body, SN-01, live on his own page. Drag to turn him, scroll to zoom, press a part to look at it, and walk him with the WASD keys. He has five states, from standing guard to overdrive, wings that spread and stow, eight colour schemes, a full teardown and a guided tour.</p>
       </div>
     </article>
-    <article class="piece" id="sentinel">
+    <article class="r piece" id="sentinel">
       <div class="cols">
         <div>
           <p class="meta small"><span>3D</span><span>Blender</span><span>three.js</span></p>
@@ -820,7 +829,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
         <li><img src="media/form-wraith.webp" width="800" height="600" loading="lazy" decoding="async" alt="A heavy armoured robot built around a large glowing glass core"><p class="small"><span class="state">Concept</span></p><h4>Wraith</h4><p class="small">A heavier form built around the core, from the same concept round. Concept picture only.</p></li>
       </ul>
     </article>
-    <article class="piece" id="lark">
+    <article class="l piece" id="lark">
       <div class="cols">
         <div>
           <p class="meta small"><span class="state" style="--c:var(--ok)">Live on YouTube &amp; TikTok</span><span>Founder</span></p>
@@ -853,11 +862,11 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 
 <section id="next">
   <div class="wrap">
-    <div class="head">
+    <div class="r head">
       <h2>Where this is heading</h2>
       <p class="sub"><b>What I'm trying to create.</b> Ideas I'm working toward. None of these is finished, and I'd rather show you the goal than pretend it is.</p>
     </div>
-    <div class="aims">
+    <div class="r aims">
       <article class="aim ideasbox">
         <p class="meta small"><span class="state">Idea stage</span><span>Apps on my list</span></p>
         <h3>More apps I want to build</h3>
@@ -874,11 +883,11 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 
 <section id="wip">
   <div class="wrap">
-    <div class="head">
+    <div class="l head">
       <h2>What's on the bench</h2>
       <div class="sub"><p><b>Work in progress,</b> updated November 28, 2026.</p><ul class="legend stages small" aria-label="Legend"><li class="done">Done</li><li class="now">Happening now</li><li>Up next</li></ul></div>
     </div>
-    <div class="rows">
+    <div class="l rows">
       <div class="row bench"><div><h3 class="h4">Pixtective</h3><p class="small">Version 1.0 went live on the App Store on December 2, 2026. Version 1.2, with a new look and the Pixtective Plus plan, was approved on December 7, 2026. The app is free; Plus is optional.</p></div>
         <ol class="stages small"><li class="done">Designed</li><li class="done">Built</li><li class="done">Tested on TestFlight</li><li class="done">Submitted</li><li class="done">Approved</li><li class="done">On the App Store</li><li class="now">Version 1.2 with Plus</li><li>Android</li></ol></div>
       <div class="row bench"><div><h3 class="h4">Larkworks</h3><p class="small"><span class="roll">50</span> episodes on the tracker. <span class="roll">18</span> are posted or scheduled across all three channels, and <span class="roll">19</span> more have stills ready and waiting for renders.</p></div>
@@ -895,11 +904,11 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 
 <section id="cases">
   <div class="wrap">
-    <div class="head">
+    <div class="r head">
       <h2>Where the detail comes from</h2>
       <p class="sub"><b>Experience.</b> Seven years as a research specialist. I left in March 2026 to learn AI and build with it, and this is where I am now.</p>
     </div>
-    <div class="rows">
+    <div class="r rows">
       <article class="row case now"><span class="label">2026 to now</span><div><h3 class="h4">Founder and App Developer</h3><p class="small">Arklon Labs (independent), Pixtective for iPhone</p></div><ul class="small"><li>Designed and built an iPhone app and web tool that tells you if a social-media photo was made or edited by AI, from just the post's link.</li><li>Shipped it to the App Store in December 2026, with Claude as my AI pair-programmer.</li></ul></article>
       <article class="row case"><span class="label">2019 to 2026</span><div><h3 class="h4">Senior Research Specialist</h3><p class="small">Exacta Land Surveyors LLC, Cleveland, Ohio, 2019 to March 2026</p></div><ul class="small"><li>Property and jurisdiction research across many U.S. states, accurate and compliant with each region's rules.</li><li>The only researcher in my department cross-trained on every national research spoke. I took the complex and urgent orders.</li><li>QA-tested internal RPA automation, catching data inconsistencies before they shipped.</li><li>Built Power Query transformations that clean, merge and standardize the department's datasets.</li><li>Maintained and expanded county-level contact databases across multiple jurisdictions.</li></ul></article>
       <article class="row case"><span class="label">2015 to 2016</span><div><h3 class="h4">Intern / On the Job Trainee (OJT)</h3><p class="small">Department of Environment and Natural Resources (DENR), Los Baños: administrative and research support. Overseas Workers Welfare Administration (OWWA), Calamba, Philippines: administrative support.</p></div><ul class="small"><li>Processed and organized government records and documentation, with attention to classification and completeness.</li><li>Transferred spreadsheet data into database systems, keeping it accurate and consistent.</li><li>Corrected filing and record classification discrepancies.</li><li>Assisted with administrative inquiries, documentation requests and general records support.</li></ul></article>
@@ -910,14 +919,14 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 
 <section id="contact" class="contact">
   <div class="wrap">
-    <h2 id="shiph">Let's make AI ship.</h2>
-    <p class="sub"><b>Contact.</b> Open to remote roles in AI automation, AI operations, AI content production, and AI training or data annotation.</p>
-    <div class="lines">
+    <h2 class="l" id="shiph">Let's make AI ship.</h2>
+    <p class="l sub"><b>Contact.</b> Open to remote roles in AI automation, AI operations, AI content production, and AI training or data annotation.</p>
+    <div class="l lines">
       <div class="line"><a class="mail" id="email" href="mailto:karl@karlsalvador.com">karl@karlsalvador.com</a><button class="btn primary" id="copy" type="button">Copy email</button></div>
       <div class="line"><span>linkedin.com/in/karl-s-6aa9b215b</span><a class="btn" href="https://www.linkedin.com/in/karl-s-6aa9b215b/" target="_blank" rel="noopener">Open LinkedIn</a></div>
       <div class="line"><span>github.com/KarLx24</span><a class="btn" href="https://github.com/KarLx24" target="_blank" rel="noopener">Open GitHub</a></div>
     </div>
-    <p class="small" id="copylog" aria-live="polite"></p>
+    <p class="l small" id="copylog" aria-live="polite"></p>
   </div>
 </section>
 </main>
@@ -1335,15 +1344,20 @@ document.addEventListener('DOMContentLoaded', () => {
 (() => {
   const pf = document.getElementById('pf'); if (!pf) return;
   const still = matchMedia('(max-width:700px)').matches || !!(navigator.connection && navigator.connection.saveData);
-  const MAP = [['top', 'helix'], ['can', 'iso'], ['made', 'row'], ['well', 'ribbon'], ['app', 'row'], ['bitsy', 'cloud'], ['kyvern', 'orb'], ['sentinelview', 'fan'],
+  const MAP = [['top', 'helix'], ['well', 'ribbon'], ['can', 'iso'], ['made', 'row'], ['app', 'row'], ['bitsy', 'cloud'], ['kyvern', 'orb'], ['sentinelview', 'fan'],
     ['sentinel', 'helix'], ['lark', 'iso'], ['next', 'fan'], ['wip', 'orb'], ['cases', 'cloud'], ['contact', 'ribbon']]
     .map(([id, m]) => [document.getElementById(id), m]).filter(x => x[0]);
-  let mode = 'helix', busy = 0;
-  const send = m => { try { pf.contentWindow.postMessage({kxMode: m}, '*'); } catch (e) {} };
-  const pick = () => { busy = 0; const mid = innerHeight * .45; let m = 'helix';
+  const cards = [...document.querySelectorAll('main>section>.wrap>.l, main>section>.wrap>.r')];
+  let mode = 'helix', at = .5, busy = 0;
+  const send = m => { try { pf.contentWindow.postMessage(m, '*'); } catch (e) {} };
+  const pick = () => { busy = 0; const mid = innerHeight * .45; let m = 'helix', a = .5;
     for (const [el, k] of MAP) { if (el.getBoundingClientRect().top <= mid) m = k; }
-    if (m !== mode) { mode = m; send(m); } };
-  pf.addEventListener('load', () => send(mode));
+    if (innerWidth > 1100) for (const c of cards) { const r = c.getBoundingClientRect(); if (r.top <= innerHeight * .6 && r.bottom >= innerHeight * .4) {
+      const w = c.parentElement.getBoundingClientRect();   /* the middle of the open side */
+      a = Math.round((c.classList.contains('l') ? (r.right + w.right) / 2 : (w.left + r.left) / 2) / innerWidth * 100) / 100; break; } }
+    if (m !== mode) { mode = m; send({kxMode: m}); }
+    if (a !== at) { at = a; send({kxAt: a}); } };
+  pf.addEventListener('load', () => { send({kxMode: mode}); send({kxAt: at}); });
   addEventListener('scroll', () => { if (!busy) busy = requestAnimationFrame(pick); }, {passive: true});
   pick();
 

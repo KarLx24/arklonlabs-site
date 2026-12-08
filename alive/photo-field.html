@@ -6,7 +6,7 @@
 <title>Photo Field</title>
 <!-- Photo Field, the backdrop behind Karl's portfolio. Kyvern's own wallpaper renders as cards in a 3D field that changes shape
      with each chapter of the page. Plain CSS 3D transforms and requestAnimationFrame, no libraries; written for this site.
-     The page tells it which shape to take with postMessage({kxMode}). -->
+     The page tells it which shape to take with postMessage({kxMode}) and where to sit with postMessage({kxAt: 0..1}). -->
 <style>
 html,body{margin:0;height:100%;background:#04090D;overflow:hidden}
 #stage{position:fixed;inset:0;perspective:1100px;perspective-origin:50% 45%;pointer-events:none}
@@ -57,14 +57,17 @@ function ensure(n) {
   }
   cards.forEach((c, i) => c.el.style.display = i < n ? '' : 'none');
 }
-addEventListener('message', e => { const m = e.data && e.data.kxMode; if (m && MODES[m]) mode = m; });
+let at = 50, atGoal = 50;   /* where the field sits across the screen, in %: the page moves it to the side its cards leave open */
+addEventListener('message', e => { const d = e.data || {}; if (d.kxMode && MODES[d.kxMode]) mode = d.kxMode; if (typeof d.kxAt === 'number') atGoal = Math.max(12, Math.min(88, d.kxAt * 100)); });
 const L = (a, b, k) => a + (b - a) * k, t0 = performance.now();
 function frame(now) {
   const t = reduce ? 0 : (now - t0) / 1000, M = MODES[mode], n = Math.round(M.n * (small ? .6 : 1));
   ensure(n);
   /* bigger on wide screens so the field reaches past the page's centre column */
-  const base = small ? .95 : Math.max(.7, Math.min(1.9, innerWidth / 1250));
-  world.style.transform = 'scale(' + base + ')';
+  const base = small ? .95 : Math.max(.7, Math.min(1.6, innerWidth / 1350));
+  const dt = Math.min(.1, (now - (frame.last || now)) / 1000); frame.last = now;
+  at += (atGoal - at) * (reduce ? 1 : 1 - Math.exp(-dt * 2.2));   /* about a second and a half to cross, at any frame rate */
+  world.style.left = at.toFixed(2) + '%'; world.style.transform = 'scale(' + base + ')';
   const k = reduce ? 1 : .06;
   for (let i = 0; i < n; i++) {
     const c = cards[i], T = M.pose(i, n, t);
