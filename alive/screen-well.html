@@ -123,8 +123,8 @@ const SITES = [
   {name:'Kyvern opening film', tag:'Kyvern · launch film', hue:28, imgs:['kyvern-opening-poster'], desc:'An energy ball forms, plates assemble, rings snap on, the title lands.', stack:'Blender, code-built', role:'Direction, build', year:'2026',
    a:'The opening film for Kyvern: an energy ball forms, shell plates assemble, rings snap on, then the KYVERN title appears over a black hole.',
    b:'Built from code and Blender, so every shot can be re-rendered when the design changes.'},
-  {name:'Sentinel', tag:'Kyvern · robot mode in 3D', hue:205, imgs:['sentinel-live','form-strider','form-wraith','form-vehicle'], desc:'The 3D body Kyvern wears in robot mode, live in the browser.', stack:'three.js, Blender', role:'Design, 3D, build', year:'2026', url:'https://kyvern.sentinel.arklonlabs.com/',
-   a:'Sentinel is the 3D body Kyvern wears in robot mode, running live in the browser at kyvern.sentinel.arklonlabs.com.',
+  {name:'Sentinel', tag:'Kyvern · robot mode in 3D', hue:205, imgs:['sentinel-aperture','form-strider','form-wraith','form-vehicle'], desc:'The 3D body Kyvern wears in robot mode, live in the browser.', stack:'three.js, Blender', role:'Design, 3D, build', year:'2026', url:'https://kyvern.sentinel.arklonlabs.com/',
+   a:'Sentinel is the 3D body Kyvern wears in robot mode, running live in the browser at kyvern.sentinel.arklonlabs.com. Since December 8 he has camera-aperture eyes and an athletic build, and he can rebuild himself as a fighter jet and fly.',
    b:'Five states from standing guard to overdrive, wings that spread and stow, eight colour schemes and a full teardown. The Strider, Wraith and Vehicle forms are concepts, not built yet.'},
   {name:'Bitsy BT-8', tag:'Interactive 3D robot', hue:160, imgs:['bitsy-cube'], desc:'A white armoured robot cube you can spin, re-colour and transform.', stack:'three.js', role:'Build, art direction', year:'2026', url:'https://bitsy.arklonlabs.com/',
    a:'Bitsy BT-8 is an interactive 3D robot that starts as an armoured cube and unfolds into six forms. The cube, Shark, Scorpion and Manta are mine; the Spider, Wasp and Piranha models and the film runtime come from the open-source cutaway project (MIT).',
@@ -137,7 +137,7 @@ const SITES = [
    b:'Character locks and a QC pass keep her on model before anything is rendered.'},
   {name:'Bacon and Socks', tag:'Larkworks · show', hue:20, imgs:['chan-bacon-socks'], desc:'Two real cats turned into animated characters.', stack:'AI video pipeline', role:'Showrunner', year:'2026',
    a:'Two real cats, a grey tabby and a black and white one, turned into animated characters from photos and footage of the actual cats.',
-   b:'18 of 50 Larkworks episodes are posted or scheduled across the three channels.'},
+   b:'25 of 55 Larkworks episodes are posted or scheduled across the three channels.'},
 ];
 try{await Promise.race([document.fonts.load('600 20px Figtree'),new Promise(r=>setTimeout(r,1500))])}catch(e){}
 const IMG={}; await Promise.all([...new Set(SITES.flatMap(s=>s.imgs))].map(n=>new Promise(r=>{const im=new Image();im.onload=()=>{IMG[n]=im;r()};im.onerror=r;im.src='../media/'+n+'.webp'})));
