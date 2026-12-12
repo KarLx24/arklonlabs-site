@@ -612,6 +612,25 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-stopped{overflow:clip}
 .lenis [data-lenis-prevent]{overscroll-behavior:contain}
 .head h2 .ch{display:inline-block}
+
+/* Fits any screen (Karl, 2026-12-12: "auto adjust to any screen"). Wide monitors: the page grows with the window instead of
+   sitting in a 1280 px column. Tablets: forms side by side, channel rows as picture + text. Phones: a Menu button for every section. */
+@media (min-width:1700px){:root{--wrap:min(1720px,80vw)}html{font-size:min(21px,calc(16px + (100vw - 1700px) / 170))}}
+.navtog{display:none}
+@media (max-width:900px){
+  .nav .wrap{position:relative}
+  .navtog{display:inline-flex;align-items:center;min-height:40px;padding:0 var(--s-4);margin-left:auto;font:500 .9375rem/1 var(--body);color:var(--paper);background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.18);border-radius:999px;cursor:pointer;flex:none}
+  .navtog:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .nav ul{display:none;position:absolute;top:calc(100% - 4px);right:max(var(--pad),env(safe-area-inset-right,0px));flex-direction:column;min-width:210px;padding:var(--s-2);background:rgb(4 9 13/.95);border:1px solid rgb(255 255 255/.16);border-radius:16px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 18px 40px rgb(0 0 0/.5)}
+  .nav.open ul{display:flex}
+  .nav.open li.opt{display:block}
+  .nav ul li a{display:flex;width:100%;box-sizing:border-box;padding:0 var(--s-3)}
+}
+@media (max-width:380px){.nav .wrap{gap:var(--s-2)}.avail{font-size:11px;letter-spacing:.06em}.navtog{padding:0 var(--s-3)}}
+.snote dt{font-size:.75rem}
+.rail em .roll{display:inline}  /* phones hid the hero's 30 of 57 along with the description lines */
+@media (min-width:600px) and (max-width:800px){.forms{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-5) var(--s-3)}}
+@media (max-width:900px){.row.chan{grid-template-columns:5rem minmax(0,1fr);column-gap:var(--s-4);row-gap:var(--s-1)}.row.chan>*{grid-column:2}.row.chan>.chanpic{grid-column:1;grid-row:1 / span 3;width:5rem;height:5rem;align-self:start}}
 </style>
 </head>
 <body>
@@ -620,7 +639,8 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 <nav class="nav" id="nav" aria-label="Sections">
   <div class="wrap wide">
     <p class="avail label"><i aria-hidden="true"></i>Open to remote AI roles <span>/ Cleveland, OH</span></p>
-    <ul>
+    <button class="navtog" id="navtog" type="button" aria-expanded="false" aria-controls="navlist">Menu</button>
+    <ul id="navlist">
       <li class="opt"><a href="#can">Skills</a></li>
       <li class="opt"><a href="#made">Work</a></li>
       <li class="opt"><a href="#next">Next</a></li>
@@ -801,12 +821,12 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
           <p class="meta small"><span>3D</span><span>Blender</span><span>three.js</span></p>
           <h3>Kyvern's other forms</h3>
         </div>
-        <p class="body">Kyvern is one assistant with more than one body. The Reactor above is his default form and the Sentinel is his robot body. His fighter jet form is built and flies in the live Sentinel above. The Wraith is a Sentinel concept, and the Strider is still undecided.</p>
+        <p class="body">Kyvern is one assistant with more than one body. The Reactor above is his default form and the Sentinel is his robot body. His fighter jet form is built and flies in the live Sentinel above. His newest form is the Swarm: his body split into a school of small drones that print themselves out of light.</p>
       </div>
       <ul class="forms">
         <li><img src="media/form-jet.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyvern as a black and gold fighter jet with folded blade wings and two blue engine flames, over a light grid"><p class="small"><span class="state" style="--c:var(--ok)">Built</span></p><h4>Fighter jet</h4><p class="small">Kyvern's flying form. The Sentinel takes himself apart and rebuilds as a jet, then flies a patrol or lets you fly him. Try it live above: Form, then Fighter jet.</p></li>
-        <li><img src="media/form-strider.webp" width="800" height="600" loading="lazy" decoding="async" alt="A four-legged armoured robot, like a big cat, with a glowing core in its chest"><p class="small"><span class="state">Undecided</span></p><h4>Strider</h4><p class="small">A four-legged form from the robot-mode concept round. Not decided yet: it is getting a cooler redesign first.</p></li>
-        <li><img src="media/form-wraith.webp" width="800" height="600" loading="lazy" decoding="async" alt="A heavy armoured robot built around a large glowing glass core"><p class="small"><span class="state">Concept</span></p><h4>Wraith</h4><p class="small">A Sentinel: a heavier build around a large glowing core, from the same concept round. Concept picture only.</p></li>
+        <li><img src="media/form-swarm.webp" width="800" height="600" loading="lazy" decoding="async" alt="A school of small pearl-white robot octopus drones with gold collars and violet arms, swimming over a dark deck"><p class="small"><span class="state" style="--c:var(--ok)">Live demo</span></p><h4>Swarm</h4><p class="small">Forty-eight octopus drones in pearl, violet and metallic gold. They print themselves out of particles, swim as a school, lock into an orb, draw the Kyvern mark and stand up as the Sentinel. <a href="https://claude.ai/artifact/2cH8o6ezLvNvG9R6sDeomB" target="_blank" rel="noopener">Open the Swarm ↗</a></p></li>
+        <li><img src="media/form-sentinel.webp" width="800" height="600" loading="lazy" decoding="async" alt="The Kyvern Sentinel standing on his pad: a black, steel and gold robot with a glowing blue reactor in his chest"><p class="small"><span class="state" style="--c:var(--ok)">Live</span></p><h4>Sentinel</h4><p class="small">His robot body, SN-01, built in Blender and running in the browser: 26 parts, three forms, five states and eight colour lines. <a href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">View live ↗</a></p></li>
       </ul>
     </article>
     <article class="piece" id="lark">
@@ -2351,6 +2371,16 @@ if (fxOn('cursor')) {
 
   window.KxCursorFX.watch('.forms img', 'melt', { strength: .6 });
 }
+</script>
+<script>
+/* phones and tablets: the Menu button opens every section link, and closes after a pick, a tap outside or Escape */
+(() => { const n = document.getElementById('nav'), b = document.getElementById('navtog'); if (!n || !b) return;
+  const set = v => { n.classList.toggle('open', v); b.setAttribute('aria-expanded', String(v)); b.textContent = v ? 'Close' : 'Menu'; };
+  b.addEventListener('click', e => { e.stopPropagation(); set(!n.classList.contains('open')); });
+  n.querySelectorAll('ul a').forEach(a => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); b.focus(); } });
+  document.addEventListener('click', e => { if (!n.contains(e.target)) set(false); });
+  matchMedia('(min-width:901px)').addEventListener('change', () => set(false)); })();
 </script>
 </body>
 </html>
