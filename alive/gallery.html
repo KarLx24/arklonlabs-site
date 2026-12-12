@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gallery</title>
-<!-- Gallery for Karl's portfolio: the Larkworks channels and Kyvern's wallpapers as photo and video cards in a Photo Field
+<!-- Gallery for Karl's portfolio: Larkworks episodes and channels and Kyvern's wallpapers as photo and video cards in a Photo Field
      (the same CSS 3D field the site used as a backdrop, written for this site, no libraries). The field changes shape every few
      seconds; press a card to open it, videos play in the viewer. Pick a group with the chips. -->
 <style>
@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;background:var(--void);overflow:hidden;color:var(
 .tip{position:absolute;right:12px;bottom:10px;z-index:5;font-size:12px;color:var(--mist);background:rgb(4 9 13/.6);padding:3px 8px;border-radius:6px}
 #box{position:absolute;inset:0;z-index:10;background:rgb(4 9 13/.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:44px 52px 16px}
 #box.on{display:flex}
-#box .media{max-width:100%;max-height:calc(100% - 44px);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+#box .media{display:block;max-width:calc(100vw - 110px);max-height:calc(100vh - 110px);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
 #box p{margin:0;text-align:center}#box p small{color:var(--mist)}
 #box button{position:absolute;font:500 15px Figtree,system-ui,sans-serif;color:var(--paper);background:rgb(255 255 255/.08);border:1px solid var(--line);border-radius:999px;width:38px;height:38px;cursor:pointer}
 #close{right:10px;top:10px}#prev{left:8px;top:50%}#next{right:8px;top:50%}
@@ -30,17 +30,30 @@ html,body{margin:0;height:100%;background:var(--void);overflow:hidden;color:var(
 </head>
 <body>
 <div id="stage"><div id="world"></div></div>
-<div class="chips" role="group" aria-label="Show"><button type="button" data-g="all" aria-pressed="true">All</button><button type="button" data-g="channel" aria-pressed="false">Channels</button><button type="button" data-g="wall" aria-pressed="false">Wallpapers</button></div>
+<div class="chips" role="group" aria-label="Show"><button type="button" data-g="all" aria-pressed="true">All</button><button type="button" data-g="ep" aria-pressed="false">Episodes</button><button type="button" data-g="channel" aria-pressed="false">Channels</button><button type="button" data-g="wall" aria-pressed="false">Wallpapers</button></div>
 <div class="tip">Press a card to open it</div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Gallery viewer"><button id="close" type="button" aria-label="Close">✕</button><button id="prev" type="button" aria-label="Previous">‹</button><button id="next" type="button" aria-label="Next">›</button><div id="slot"></div><p id="cap"></p></div>
 <script>
 (() => {
 const M = '../media/';
-/* Real work only: the three Larkworks channel pictures and Kyvern's six live wallpapers (stills plus their loops) */
+/* Real work only: the three Larkworks channel pictures, frames and 6-second clips cut from posted or scheduled episodes
+   (tracker.csv, 2026-12-12), and Kyvern's six live wallpapers (stills plus their loops) */
 const ITEMS = [
   {g: 'channel', img: 'chan-little-wonders.webp', t: 'Little Wonders Club', s: 'Larkworks channel · kids and learning'},
   {g: 'channel', img: 'chan-yuna.webp', t: 'Yuna Mizuhara', s: 'Larkworks channel · virtual character'},
   {g: 'channel', img: 'chan-bacon-socks.webp', t: 'Bacon and Socks', s: 'Larkworks channel · two real cats, animated'},
+  {"g": "ep", "img": "gallery/LW-09-1.webp", "t": "Bibi Says Sorry", "s": "Little Wonders · episode LW-09", "vid": "gallery/LW-09.mp4"},
+  {"g": "ep", "img": "gallery/YM-08-1.webp", "t": "Plot twist: I'm an AI (AI lane launch)", "s": "Yuna Mizuhara · episode YM-08", "vid": "gallery/YM-08.mp4"},
+  {"g": "ep", "img": "gallery/BS-01-1.webp", "t": "Socks vs. Bacon: Who's Really the Boss?", "s": "Bacon and Socks · episode BS-01", "vid": "gallery/BS-01.mp4"},
+  {"g": "ep", "img": "gallery/LW-14-1.webp", "t": "Let's Be Trees!", "s": "Little Wonders · episode LW-14", "vid": "gallery/LW-14.mp4"},
+  {"g": "ep", "img": "gallery/YM-09-1.webp", "t": "POV: the tutorial won't let you skip", "s": "Yuna Mizuhara · episode YM-09", "vid": "gallery/YM-09.mp4"},
+  {"g": "ep", "img": "gallery/BS-09-1.webp", "t": "Cat Class with Bacon", "s": "Bacon and Socks · episode BS-09", "vid": "gallery/BS-09.mp4"},
+  {"g": "ep", "img": "gallery/LW-01-1.webp", "t": "The Rainbow Wiggle Song", "s": "Little Wonders · episode LW-01"},
+  {"g": "ep", "img": "gallery/YM-02-1.webp", "t": "POV: you loaded the cursed save file", "s": "Yuna Mizuhara · episode YM-02"},
+  {"g": "ep", "img": "gallery/BS-02-1.webp", "t": "Socks in His Natural Habitat", "s": "Bacon and Socks · episode BS-02"},
+  {"g": "ep", "img": "gallery/LW-13-1.webp", "t": "The Please and Thank You Song", "s": "Little Wonders · episode LW-13"},
+  {"g": "ep", "img": "gallery/YM-04-1.webp", "t": "Glitch Diary #1", "s": "Yuna Mizuhara · episode YM-04"},
+  {"g": "ep", "img": "gallery/BS-08-1.webp", "t": "Rating Grandpa Socks' Nap Spots", "s": "Bacon and Socks · episode BS-08"},
   ...['Leviathan', 'Armada', 'Pulp', 'Violet', 'Station', 'Gate'].map(n => ({g: 'wall', img: 'wp/' + n.toLowerCase() + '.webp', vid: 'wp/' + n.toLowerCase() + '.mp4', t: n, s: 'Kyvern live wallpaper · loop'}))
 ];
 const TAU = Math.PI * 2, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
