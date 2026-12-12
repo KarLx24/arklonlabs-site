@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallery</title>
+<!-- Gallery for Karl's portfolio: the Larkworks channels and Kyvern's wallpapers as photo and video cards in a Photo Field
+     (the same CSS 3D field the site used as a backdrop, written for this site, no libraries). The field changes shape every few
+     seconds; press a card to open it, videos play in the viewer. Pick a group with the chips. -->
+<style>
+:root{--void:#04090D;--paper:#EDEDED;--mist:#A1A1A1;--amber:#FFB36B;--line:rgb(255 255 255/.16)}
+html,body{margin:0;height:100%;background:var(--void);overflow:hidden;color:var(--paper);font:400 14px/1.4 Figtree,system-ui,sans-serif}
+#stage{position:absolute;inset:0;perspective:1100px;perspective-origin:50% 45%;overflow:hidden}
+#world{position:absolute;left:50%;top:48%;width:0;height:0;transform-style:preserve-3d}
+.card{position:absolute;left:0;top:0;border-radius:12px;background-size:cover;background-repeat:no-repeat;backface-visibility:hidden;will-change:transform,opacity;box-shadow:0 10px 30px #0008;outline:1px solid #ffffff1c;cursor:pointer;border:0;padding:0}
+.card:focus-visible{outline:3px solid var(--amber)}
+.card i{position:absolute;right:14px;bottom:14px;width:54px;height:54px;border-radius:50%;background:rgb(4 9 13/.7);box-shadow:0 0 0 2px rgb(255 255 255/.6)}
+.card i::after{content:"";position:absolute;left:22px;top:16px;border-left:16px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.chips{position:absolute;left:12px;top:12px;z-index:5;display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:500 13px Figtree,system-ui,sans-serif;color:var(--paper);background:rgb(4 9 13/.72);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+.tip{position:absolute;right:12px;bottom:10px;z-index:5;font-size:12px;color:var(--mist);background:rgb(4 9 13/.6);padding:3px 8px;border-radius:6px}
+#box{position:absolute;inset:0;z-index:10;background:rgb(4 9 13/.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:44px 52px 16px}
+#box.on{display:flex}
+#box .media{max-width:100%;max-height:calc(100% - 44px);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+#box p{margin:0;text-align:center}#box p small{color:var(--mist)}
+#box button{position:absolute;font:500 15px Figtree,system-ui,sans-serif;color:var(--paper);background:rgb(255 255 255/.08);border:1px solid var(--line);border-radius:999px;width:38px;height:38px;cursor:pointer}
+#close{right:10px;top:10px}#prev{left:8px;top:50%}#next{right:8px;top:50%}
+</style>
+</head>
+<body>
+<div id="stage"><div id="world"></div></div>
+<div class="chips" role="group" aria-label="Show"><button type="button" data-g="all" aria-pressed="true">All</button><button type="button" data-g="channel" aria-pressed="false">Channels</button><button type="button" data-g="wall" aria-pressed="false">Wallpapers</button></div>
+<div class="tip">Press a card to open it</div>
+<div id="box" role="dialog" aria-modal="true" aria-label="Gallery viewer"><button id="close" type="button" aria-label="Close">✕</button><button id="prev" type="button" aria-label="Previous">‹</button><button id="next" type="button" aria-label="Next">›</button><div id="slot"></div><p id="cap"></p></div>
+<script>
+(() => {
+const M = '../media/';
+/* Real work only: the three Larkworks channel pictures and Kyvern's six live wallpapers (stills plus their loops) */
+const ITEMS = [
+  {g: 'channel', img: 'chan-little-wonders.webp', t: 'Little Wonders Club', s: 'Larkworks channel · kids and learning'},
+  {g: 'channel', img: 'chan-yuna.webp', t: 'Yuna Mizuhara', s: 'Larkworks channel · virtual character'},
+  {g: 'channel', img: 'chan-bacon-socks.webp', t: 'Bacon and Socks', s: 'Larkworks channel · two real cats, animated'},
+  ...['Leviathan', 'Armada', 'Pulp', 'Violet', 'Station', 'Gate'].map(n => ({g: 'wall', img: 'wp/' + n.toLowerCase() + '.webp', vid: 'wp/' + n.toLowerCase() + '.mp4', t: n, s: 'Kyvern live wallpaper · loop'}))
+];
+const TAU = Math.PI * 2, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const h = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const fract = x => x - Math.floor(x), edge = u => Math.max(0, Math.min(1, (.5 - Math.abs(u)) * 6));
+const MODES = {
+  helix: {n: 22, pose(i, n, t) { const u = fract(i / n + t * .01), a = u * 1.6 * TAU, R = 380;
+    return {x: Math.sin(a) * R, y: (u - .5) * 560, z: Math.cos(a) * R - 260, ry: a * 180 / Math.PI, rx: 0, rz: 0, sc: .62, op: edge(u - .5)}; }},
+  row: {n: 11, pose(i, n, t) { let d = ((i - t * .35) % n + n) % n; if (d > n / 2) d -= n; const f = Math.exp(-d * d * .7);
+    return {x: d * 190, y: -f * 20, z: -Math.abs(d) * 70 + f * 140 - 160, ry: -d * 9, rx: 0, rz: 0, sc: .62 + f * .22, op: Math.max(0, 1 - Math.abs(d) / (n / 2))}; }},
+  cloud: {n: 20, pose(i, n, t) { const a = h(i, 1) * TAU + t * .04, y = (h(i, 2) - .5) * 460, rr = 220 + h(i, 3) * 240;
+    return {x: Math.sin(a) * rr, y: y + Math.sin(t * .3 + i) * 12, z: Math.cos(a) * rr - 160, ry: 0, rx: 0, rz: (h(i, 4) - .5) * 12, sc: .46 + h(i, 5) * .3, op: .55 + .45 * (Math.cos(a) + 1) / 2}; }},
+  fan: {n: 9, pose(i, n, t) { const k = i / (n - 1) - .5, open = .8 + .2 * Math.sin(t * .6), a = k * 100 * open, rad = a * Math.PI / 180;
+    return {x: Math.sin(rad) * 460, y: 420 - Math.cos(rad) * 460, z: -i * 2 - 160, ry: 0, rx: 0, rz: a, sc: .72, op: 1}; }}
+};
+const ORDER = ['helix', 'row', 'cloud', 'fan'];
+const world = document.getElementById('world'), W = 300, H = 400;
+let group = 'all', list = ITEMS, cards = [], mi = 0, mode = ORDER[0], t0 = performance.now(), last = t0, swap = t0, hover = false;
+function build() {
+  world.textContent = ''; cards = [];
+  list = ITEMS.filter(x => group === 'all' || x.g === group);
+  const n = 22;
+  for (let i = 0; i < n; i++) {
+    const it = list[i % list.length], el = document.createElement('button');
+    el.type = 'button'; el.className = 'card'; el.setAttribute('aria-label', 'Open ' + it.t + (it.vid ? ' (video)' : ''));
+    Object.assign(el.style, {width: W + 'px', height: H + 'px', marginLeft: -W / 2 + 'px', marginTop: -H / 2 + 'px', backgroundImage: 'url(' + M + it.img + ')',
+      backgroundPosition: ['50% 50%', '25% 50%', '75% 50%'][Math.floor(i / list.length) % 3]});
+    if (it.vid) el.appendChild(document.createElement('i'));
+    el.onclick = () => open(i % list.length);
+    world.appendChild(el); cards.push({el, c: {x: 0, y: 0, z: -2000, rx: 0, ry: 0, rz: 0, sc: .2, op: 0}});
+  }
+}
+document.querySelectorAll('.chips button').forEach(b => b.onclick = () => {
+  group = b.dataset.g; document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); build(); });
+const stage = document.getElementById('stage');
+/* a card under the pointer holds the field still enough to press it */
+world.addEventListener('pointerover', e => hover = !!e.target.closest('.card')); world.addEventListener('pointerout', () => hover = false);
+/* the viewer */
+const box = document.getElementById('box'), slot = document.getElementById('slot'), cap = document.getElementById('cap');
+let cur = 0;
+function show() {
+  const it = list[cur]; slot.textContent = '';
+  const m = document.createElement(it.vid ? 'video' : 'img'); m.className = 'media';
+  if (it.vid) { Object.assign(m, {src: M + it.vid, poster: M + it.img, muted: true, loop: true, autoplay: true, playsInline: true, controls: true}); }
+  else { m.src = M + it.img; m.alt = it.t; }
+  slot.appendChild(m); cap.innerHTML = '<b></b><br><small></small>'; cap.querySelector('b').textContent = it.t; cap.querySelector('small').textContent = it.s;
+}
+function open(i) { cur = i; show(); box.classList.add('on'); document.getElementById('close').focus(); }
+function close() { box.classList.remove('on'); slot.textContent = ''; }
+document.getElementById('close').onclick = close;
+document.getElementById('prev').onclick = () => { cur = (cur - 1 + list.length) % list.length; show(); };
+document.getElementById('next').onclick = () => { cur = (cur + 1) % list.length; show(); };
+addEventListener('keydown', e => { if (!box.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') document.getElementById('prev').click(); if (e.key === 'ArrowRight') document.getElementById('next').click(); });
+/* rests while the page tells it it is out of view */
+let rest = false; addEventListener('message', e => { if (e.data && typeof e.data.kxRest === 'boolean') rest = e.data.kxRest; });
+const L = (a, b, k) => a + (b - a) * k;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (rest) { last = now; return; }
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (!reduce && !hover && !box.classList.contains('on') && now - swap > 7000) { mi = (mi + 1) % ORDER.length; mode = ORDER[mi]; swap = now; }
+  if (hover || box.classList.contains('on')) t0 += dt * 1000 * .85;   /* slow right down while the pointer is over it */
+  const t = reduce ? 0 : (now - t0) / 1000, Mo = MODES[mode], n = Math.min(cards.length, Mo.n);
+  const base = Math.max(.42, Math.min(1.1, Math.min(innerWidth / 1100, innerHeight / 620)));
+  world.style.transform = 'scale(' + base + ')';
+  const k = reduce ? 1 : 1 - Math.exp(-dt * 3.5);
+  cards.forEach((c, i) => {
+    const T = i < n ? Mo.pose(i, n, t) : {x: 0, y: 0, z: -1800, rx: 0, ry: 0, rz: 0, sc: .2, op: 0};
+    for (const key of ['x', 'y', 'z', 'rx', 'ry', 'rz', 'sc', 'op']) {
+      const tv = T[key];
+      if (key[0] === 'r') { const d = ((tv - c.c[key]) % 360 + 540) % 360 - 180; c.c[key] += d * k; } else c.c[key] = L(c.c[key], tv, k);
+    }
+    const q = c.c;
+    c.el.style.transform = `translate3d(${q.x}px,${q.y}px,${q.z}px) rotateY(${q.ry}deg) rotateX(${q.rx}deg) rotateZ(${q.rz}deg) scale(${q.sc})`;
+    c.el.style.opacity = q.op.toFixed(3); c.el.style.pointerEvents = q.op > .4 ? 'auto' : 'none'; c.el.tabIndex = q.op > .4 ? 0 : -1;
+  });
+}
+build(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
