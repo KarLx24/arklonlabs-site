@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Space Maintenance Station</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@800;900&family=Chakra+Petch:wght@600&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== STATION MAP ===== -->
+  <section class="view" id="stationView">
+    <img class="spacebg" src="art/space.webp" alt="">
+    <div id="stars"></div>
+    <div id="map">
+      <svg id="tubes" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <img id="hubImg" src="art/hub.webp" alt="">
+      <div id="slots"></div>
+    </div>
+    <div id="bar">
+      <button class="act" id="btnClaw"><span class="ai">🦾</span><b>Claw</b><i id="clawLeft">3</i></button>
+      <button class="act" id="btnShop"><span class="ai">🛎</span><b>Counters</b><i id="shopState">open</i></button>
+      <button class="act" id="btnCrew"><span class="ai">👥</span><b>Crew</b><i id="crewState">1</i></button>
+      <button class="act end" id="btnEnd"><span class="ai">🌙</span><b>End Day</b><i>night</i></button>
+    </div>
+  </section>
+
+  <!-- ===== CLAW CATCH ===== -->
+  <section class="view" id="catchView">
+    <img class="spacebg" src="art/space.webp" alt="">
+    <canvas id="catchCv"></canvas>
+    <canvas id="claw3d"></canvas>
+    <div class="topnote" id="catchNote">Tap to fire the claw</div>
+    <button class="back" id="catchBack">◀ Station</button>
+  </section>
+
+  <!-- ===== CLEAR A MODULE ===== -->
+  <section class="view" id="clearView">
+    <img class="spacebg dim" src="art/space.webp" alt="">
+    <div class="clearHead"><b id="clearTitle">Module</b><span id="clearSub"></span></div>
+    <div id="clearStage"><div id="clearBox"><img id="clearRoom" alt=""><canvas id="clearCv"></canvas><div id="helpBubble">HELP!</div></div></div>
+    <div id="crewGuy"><img src="art/crew.webp" alt=""></div>
+    <div id="unlock"><i></i><b>ROOM UNLOCKED</b><span></span></div>
+    <div id="clearBar"><div class="pbar"><i id="clearFill"></i></div><span id="clearPct">0%</span></div>
+    <div id="toolRow"></div>
+    <button class="back" id="clearBack">◀ Station</button>
+  </section>
+
+  <!-- ===== WORKSHOP COUNTER (the original ad scene) ===== -->
+  <section class="view" id="shopView">
+    <div id="scene">
+      <img class="bg" src="art/bg.webp" alt="">
+      <div id="winclip">
+        <svg id="pad" viewBox="0 0 100 30"><ellipse cx="50" cy="18" rx="46" ry="10" fill="#1b2a40" stroke="#4a7fb3" stroke-width="1.5"/><ellipse cx="50" cy="18" rx="30" ry="6" fill="none" stroke="#ffb547" stroke-width="1.2" stroke-dasharray="4 3"/><circle class="pl" cx="8" cy="18" r="2.2"/><circle class="pl" cx="50" cy="28" r="2.2"/><circle class="pl" cx="92" cy="18" r="2.2"/><circle class="pl" cx="50" cy="8" r="2.2"/></svg>
+      </div>
+      <div id="banner">⚠ STOLEN ITEM ⚠<small>REPORTED STOLEN</small></div>
+      <div id="cust"><div class="walker"><img alt=""></div></div>
+      <img class="bg front" src="art/bg.webp" alt="">
+      <div id="stage"><div id="ibox"><div id="item"><img id="itemImg" alt=""><div id="lock"><i></i><b></b><u></u></div></div><canvas id="grime"></canvas></div></div>
+    </div>
+    <div class="hand" id="handL"><img src="art/hand.webp" alt=""></div>
+    <div class="hand" id="handR"><img src="art/hand.webp" alt=""></div>
+    <div id="topbar">
+    <div id="tools">
+      <button class="tool off" data-t="clean"><svg viewBox="0 0 24 24"><path d="M14 4l6 6M4 20l7-7M10 8l6 6-4 4-6-6z"/></svg>Clean Parts</button>
+      <button class="tool off" data-t="fix"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Fix Module</button>
+      <button class="tool off" data-t="diag"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18M12 10v4"/></svg>Diagnostics</button>
+    </div>
+    <div id="chips"></div>
+    </div>
+    <div id="loot"></div>
+  </section>
+
+  <!-- ===== HUD (all views) ===== -->
+  <div id="hud">
+    <div class="row">
+      <span class="pill day" id="hDay">DAY 1</span>
+      <span class="pill"><em>¢</em><b id="hCr">0</b></span>
+      <span class="pill"><em>⚙</em><b id="hPa">0</b></span>
+      <span class="pill"><em>🍞</em><b id="hFo">0</b></span>
+      <span class="pill gem" id="gemPill"><img src="art/gem.webp" alt=""><b id="hGe">0</b></span>
+      <button id="mute">🔊</button>
+    </div>
+    <div class="row small">
+      <span class="pill"><em>👥</em><b id="hCw">1/3</b></span>
+      <span class="pill"><em>⚡</em><b id="hPw">1/3</b></span>
+      <span class="pill"><em>★</em><b id="hRp">2.5</b></span>
+      <span class="pill"><em>♥</em><b id="hMo">70</b></span>
+      <span class="ark"><span>ARK</span><i><u id="arkFill"></u></i><b id="arkPct">0%</b></span>
+    </div>
+  </div>
+
+  <canvas id="glfx"></canvas>
+  <canvas id="cine"></canvas>
+  <canvas id="vfx"></canvas>
+  <canvas id="fx"></canvas>
+  <div id="hint"></div>
+  <div id="sub"></div>
+  <div id="bub"><div class="bx"><p><span class="t"></span><span class="r"></span></p></div><span class="nm"></span><i class="tail"></i></div>
+  <div id="toast"></div>
+  <div id="panel"></div>
+  <div id="choice"><div class="q"></div><div class="cards"></div></div>
+  <div id="daycard"></div>
+  <div class="screen" id="title"></div>
+  <div class="screen" id="upgrades"></div>
+  <div id="loader"><p>BOOTING STATION</p><div class="bar"><i></i></div></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/glfx.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/cine.js"></script>
+<script src="js/station.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="js/claw3d.js"></script>
+<script src="js/catch.js"></script>
+<script src="js/clear.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/walkmeta.js"></script>
+<script src="js/life.js"></script>
+<script src="js/counters.js"></script>
+<script src="js/night.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

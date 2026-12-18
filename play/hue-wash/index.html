@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hue Wash</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#eaf6ff;--ink:#1d2b3a;--metal:#f7f9fb;--edge:#c9d6e2;--accent:#ffcf3f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:Fredoka,system-ui,sans-serif;background:radial-gradient(circle at 50% 0%,#fff 0%,var(--bg) 60%,#d4ecff 100%);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 12px 32px}
+  h1{margin:4px 0 0;font-size:30px;letter-spacing:.5px}
+  h1 span{color:#ffb800}
+  .tag{margin:0 0 14px;opacity:.65;font-size:14px}
+  .washer{width:min(330px,92vw);background:var(--metal);border:3px solid var(--edge);border-radius:28px;padding:14px 16px 20px;box-shadow:0 14px 30px rgba(30,60,100,.18),inset 0 -6px 0 #e3eaf1;position:relative}
+  .panel{display:flex;align-items:center;justify-content:space-between;background:#e9eff5;border-radius:14px;padding:8px 10px;margin-bottom:14px}
+  .lights{display:flex;gap:6px}
+  .light{width:10px;height:10px;border-radius:50%;background:#cfd8e2}
+  .light.on{background:#3fe08a;box-shadow:0 0 8px #3fe08a}
+  .readout{font-size:13px;font-weight:600;background:#1d2b3a;color:#8ff7c3;padding:4px 10px;border-radius:8px;min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+  .door{width:min(240px,66vw);aspect-ratio:1;margin:0 auto;border-radius:50%;background:linear-gradient(145deg,#dfe7ef,#b8c6d4);padding:16px;box-shadow:inset 0 4px 10px rgba(0,0,0,.15)}
+  .window{width:100%;height:100%;border-radius:50%;background:#bfe3f7;position:relative;overflow:hidden;border:5px solid #9fb2c4;box-shadow:inset 0 0 25px rgba(0,0,0,.25)}
+  .drum{position:absolute;inset:0;border-radius:50%}
+  .water{position:absolute;left:-20%;right:-20%;bottom:-20%;height:0%;transition:height .6s ease,background-color .8s;border-radius:42% 45% 0 0}
+  .drum.spin{animation:spin 0.9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .glare{position:absolute;top:10%;left:16%;width:34%;height:18%;border-radius:50%;background:rgba(255,255,255,.55);transform:rotate(-30deg);pointer-events:none}
+  .blob{position:absolute;border-radius:50%;opacity:.9;filter:blur(2px);transition:all .8s}
+  .bubble{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);animation:rise linear forwards;pointer-events:none}
+  @keyframes rise{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-220px) scale(1.1);opacity:0}}
+  .controls{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  button{font-family:inherit;font-weight:600;font-size:15px;border:0;border-radius:14px;padding:10px 16px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .08s}
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+  .go{background:#3fd27f;color:#fff}
+  .refill{background:var(--accent);color:var(--ink)}
+  .refill.active{outline:3px solid #ff8a00;animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .empty{background:#e3e9ef;color:var(--ink)}
+  .hint{min-height:20px;font-size:14px;margin:12px 0 4px;text-align:center;opacity:.8}
+  .shelf{display:flex;gap:14px;justify-content:center;margin-top:6px;padding:12px 16px 8px;background:#fff8;border-radius:18px;border-bottom:6px solid #b9875a}
+  .bottle{width:52px;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .15s;background:none;border:0;box-shadow:none;padding:0}
+  .bottle:hover{transform:translateY(-4px)}
+  .bottle.pour{animation:pour .7s}
+  @keyframes pour{40%{transform:rotate(-35deg) translateY(-14px)}}
+  .bottle.pick{animation:wiggle .5s infinite}
+  @keyframes wiggle{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+  .bottle svg{width:52px;height:78px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.15))}
+  .bottle small{font-size:11px;margin-top:2px;opacity:.7}
+  .result{display:flex;align-items:center;gap:12px;margin-top:18px;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 6px 18px rgba(30,60,100,.12);width:min(330px,92vw)}
+  .swatch{width:54px;height:54px;border-radius:14px;border:3px solid #fff;box-shadow:0 0 0 2px var(--edge)}
+  .result .info{flex:1}
+  .hex{font-size:20px;font-weight:700}
+  .copy{background:#1d2b3a;color:#fff;font-size:13px;padding:8px 12px}
+  .ducks{width:min(330px,92vw);margin-top:18px;text-align:center}
+  .ducks h3{margin:0 0 6px;font-size:16px}
+  .duckshelf{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:44px;padding:8px;background:#fff8;border-radius:14px;border-bottom:5px solid #b9875a}
+  .duckshelf svg{width:38px;height:38px}
+  .duckshelf .none{font-size:13px;opacity:.55;align-self:center}
+  .popduck{position:fixed;left:50%;top:40%;width:120px;height:120px;transform:translate(-50%,-50%) scale(0);z-index:20;pointer-events:none}
+  .popduck.show{animation:duckpop 1.8s ease forwards}
+  @keyframes duckpop{0%{transform:translate(-50%,-50%) scale(0) rotate(-30deg)}25%{transform:translate(-50%,-80%) scale(1.3) rotate(10deg)}55%{transform:translate(-50%,-70%) scale(1.1) rotate(-5deg)}100%{transform:translate(-50%,120%) scale(.4);opacity:0}}
+  .modal{position:fixed;inset:0;background:rgba(20,30,45,.45);display:none;align-items:center;justify-content:center;z-index:30}
+  .modal.open{display:flex}
+  .sheet{background:#fff;border-radius:22px;padding:18px;width:min(320px,90vw);text-align:center}
+  .sheet h3{margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .grid button{aspect-ratio:1;border-radius:12px;padding:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+  .sheet .empty{margin-top:14px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#1d2b3a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;transition:transform .3s;z-index:40}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+  <h1>Hue <span>Wash</span> 🦆</h1>
+  <p class="tag">Pour in detergent colors, hit Wash, get your mix.</p>
+
+  <div class="washer">
+    <div class="panel">
+      <div class="lights"><div class="light" id="l1"></div><div class="light" id="l2"></div><div class="light" id="l3"></div></div>
+      <div class="readout" id="readout">EMPTY</div>
+    </div>
+    <div class="door"><div class="window" id="win">
+      <div class="water" id="water"></div>
+      <div class="drum" id="drum"></div>
+      <div class="glare"></div>
+    </div></div>
+    <div class="controls">
+      <button class="go" id="wash">🌀 Wash</button>
+      <button class="refill" id="refill">🧴 Refill</button>
+      <button class="empty" id="clear">Drain</button>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">Tap a bottle to pour it in.</div>
+  <div class="shelf" id="shelf"></div>
+
+  <div class="result">
+    <div class="swatch" id="swatch" style="background:#ffffff"></div>
+    <div class="info"><div class="hex" id="hex">—</div><div style="font-size:12px;opacity:.6" id="rgb">Your mixed color shows here</div></div>
+    <button class="copy" id="copy">Copy</button>
+  </div>
+
+  <div class="ducks">
+    <h3>🦆 Duck shelf</h3>
+    <div class="duckshelf" id="duckshelf"><span class="none">Wash a few loads… a duck might pop out!</span></div>
+  </div>
+
+  <svg class="popduck" id="popduck" viewBox="0 0 100 100"></svg>
+
+  <div class="modal" id="modal"><div class="sheet">
+    <h3>Pick a new detergent</h3>
+    <div class="grid" id="grid"></div>
+    <button class="empty" id="cancel">Cancel</button>
+  </div></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+const PALETTE=["#ff3b3b","#ff7a1a","#ffcf3f","#9be22d","#2ec27e","#1fc8db","#2f7bff","#6a4cff","#c04cff","#ff4fa3","#ffffff","#c8ccd2","#6b7280","#1d1d1f","#8b5a2b"];
+const NAMES={"#ff3b3b":"Red","#ff7a1a":"Orange","#ffcf3f":"Yellow","#9be22d":"Lime","#2ec27e":"Green","#1fc8db":"Aqua","#2f7bff":"Blue","#6a4cff":"Indigo","#c04cff":"Violet","#ff4fa3":"Pink","#ffffff":"White","#c8ccd2":"Silver","#6b7280":"Gray","#1d1d1f":"Black","#8b5a2b":"Brown"};
+let bottles=["#ff3b3b","#ffcf3f","#2f7bff","#ffffff"];
+let load=[]; // colors poured in
+let refillMode=false, refillTarget=null, washing=false, washes=0;
+const $=id=>document.getElementById(id);
+
+function bottleSVG(c){
+  return `<svg viewBox="0 0 52 78"><rect x="18" y="2" width="16" height="10" rx="3" fill="#33414f"/><path d="M14 14h24l4 8v48a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V22z" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="2"/><rect x="15" y="34" width="22" height="20" rx="4" fill="#fff" opacity=".85"/><text x="26" y="47.5" font-size="8" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" fill="#1d2b3a">HUE</text><rect x="13" y="20" width="4" height="40" rx="2" fill="#fff" opacity=".35"/></svg>`;
+}
+function duckSVG(c){
+  return `<svg viewBox="0 0 100 100"><ellipse cx="52" cy="70" rx="36" ry="22" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="34" cy="40" r="20" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M14 42q-12 2-10 8q8 2 14-2z" fill="#ff9a1a"/><circle cx="30" cy="36" r="3.5" fill="#1d1d1f"/><circle cx="29" cy="35" r="1.2" fill="#fff"/><path d="M50 66q14-12 26 0" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+function renderShelf(){
+  $("shelf").innerHTML="";
+  bottles.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="bottle"+(refillMode?" pick":"");
+    b.innerHTML=bottleSVG(c)+`<small>${NAMES[c]||c}</small>`;
+    b.onclick=()=>tapBottle(i,b);
+    $("shelf").appendChild(b);
+  });
+}
+function tapBottle(i,el){
+  if(washing) return;
+  if(refillMode){ refillTarget=i; openGrid(); return; }
+  if(load.length>=8){ toast("Washer's full! Hit Wash."); return; }
+  el.classList.remove("pour"); void el.offsetWidth; el.classList.add("pour");
+  load.push(bottles[i]); addBlob(bottles[i]); updatePanel();
+}
+function addBlob(c){
+  const w=$("win"), size=40+Math.random()*30;
+  const d=document.createElement("div");
+  d.className="blob";
+  d.style.cssText=`width:${size}px;height:${size}px;background:${c};left:${20+Math.random()*55}%;top:${45+Math.random()*30}%;`;
+  $("drum").appendChild(d);
+  const water=$("water"); water.style.height=Math.min(25+load.length*7,75)+"%";
+  water.style.background="rgba(170,215,240,.55)";
+  for(let k=0;k<4;k++) bubble();
+}
+function bubble(){
+  const b=document.createElement("div");
+  const s=6+Math.random()*14;
+  b.className="bubble";
+  b.style.cssText=`width:${s}px;height:${s}px;left:${10+Math.random()*80}%;bottom:${5+Math.random()*25}%;animation-duration:${1.2+Math.random()*1.4}s`;
+  $("win").appendChild(b); setTimeout(()=>b.remove(),2800);
+}
+function updatePanel(){
+  $("readout").textContent=load.length?`${load.length} SCOOP${load.length>1?"S":""}`:"EMPTY";
+  ["l1","l2","l3"].forEach((id,k)=>$(id).classList.toggle("on",load.length>k*2));
+}
+// paint-like mix: average in linear light, then nudge saturation back up so mixes don't go gray
+function hexToRgb(h){h=h.replace("#","");return [0,2,4].map(i=>parseInt(h.substr(i,2),16));}
+function toLin(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);}
+function toSrgb(v){v=v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055;return Math.round(Math.max(0,Math.min(1,v))*255);}
+function mix(colors){
+  // subtractive-ish: geometric mean of reflectance per channel
+  let acc=[0,0,0];
+  colors.forEach(c=>hexToRgb(c).forEach((v,i)=>acc[i]+=Math.log(Math.max(toLin(v),0.002))));
+  const out=acc.map(a=>toSrgb(Math.exp(a/colors.length)));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+function wash(){
+  if(washing) return;
+  if(!load.length){ toast("Pour in some detergent first 🧴"); return; }
+  washing=true; $("readout").textContent="WASHING…";
+  const result=mix(load);
+  $("drum").classList.add("spin");
+  const bi=setInterval(bubble,120);
+  document.querySelectorAll(".blob").forEach(b=>{b.style.filter="blur(14px)";b.style.width=b.style.height="140px";b.style.left="15%";b.style.top="30%";});
+  setTimeout(()=>{$("water").style.background=result;},900);
+  setTimeout(()=>{
+    clearInterval(bi);
+    $("drum").classList.remove("spin");
+    $("drum").innerHTML="";
+    $("readout").textContent="DONE ✓";
+    showResult(result);
+    washes++;
+    if(Math.random()<0.3 || washes===3) duckSurprise(result);
+    washing=false;
+  },2600);
+}
+function showResult(h){
+  $("swatch").style.background=h;
+  $("hex").textContent=h.toUpperCase();
+  $("rgb").textContent="rgb("+hexToRgb(h).join(", ")+")";
+}
+function duckSurprise(c){
+  const rare=Math.random()<0.1;
+  const col=rare?"url(#gold)":c;
+  const p=$("popduck");
+  p.innerHTML=(rare?`<defs><linearGradient id="gold"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#d4a017"/></linearGradient></defs>`:"")+duckSVG(col).replace(/<\/?svg[^>]*>/g,"");
+  p.classList.remove("show"); void p.getBoundingClientRect(); p.classList.add("show");
+  toast(rare?"✨ RARE golden duck!":"🦆 A duck popped out!");
+  setTimeout(()=>{
+    const shelf=$("duckshelf"); const none=shelf.querySelector(".none"); if(none) none.remove();
+    const holder=document.createElement("span");
+    holder.innerHTML=rare?`<svg viewBox="0 0 100 100"><defs><linearGradient id="g${washes}"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#d4a017"/></linearGradient></defs>${duckSVG(`url(#g${washes})`).replace(/<\/?svg[^>]*>/g,"")}</svg>`:duckSVG(c);
+    holder.title=rare?"Golden duck":c.toUpperCase();
+    shelf.appendChild(holder);
+  },1500);
+}
+function openGrid(){
+  $("grid").innerHTML="";
+  PALETTE.forEach(c=>{
+    const b=document.createElement("button");
+    b.style.background=c; b.title=NAMES[c];
+    b.onclick=()=>{bottles[refillTarget]=c; closeGrid(); toast(`Refilled with ${NAMES[c]} 🧴`);};
+    $("grid").appendChild(b);
+  });
+  $("modal").classList.add("open");
+}
+function closeGrid(){ $("modal").classList.remove("open"); setRefill(false); }
+function setRefill(on){
+  refillMode=on; $("refill").classList.toggle("active",on);
+  $("hint").textContent=on?"Refill mode: tap the bottle you want to refill.":"Tap a bottle to pour it in.";
+  renderShelf();
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1800);}
+$("wash").onclick=wash;
+$("refill").onclick=()=>setRefill(!refillMode);
+$("cancel").onclick=closeGrid;
+$("clear").onclick=()=>{ if(washing)return; load=[]; $("drum").innerHTML=""; $("water").style.height="0%"; updatePanel(); };
+$("copy").onclick=async()=>{const h=$("hex").textContent; if(h==="—")return; try{await navigator.clipboard.writeText(h);toast("Copied "+h);}catch(e){toast(h+" — copy it by hand");}};
+renderShelf(); updatePanel();
+</script>
+</body>
+</html>

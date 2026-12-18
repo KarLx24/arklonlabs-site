@@ -1,0 +1,846 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Squish File Compressor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a workbench. Left is the feed (drop zone, then one row per file with its own shrink bar).
+   Right is the press: a vertical chamber whose plate drops to the compressed size, the save button,
+   and the photo settings. One column on phones. */
+:root {
+  --bg: #E6EBEE;
+  --surface: #F7F9FA;
+  --sunk: #D8E0E5;
+  --ink: #141B21;
+  --muted: #4F5D68;
+  --line: #BCC7CF;
+  --accent: #F2B705;
+  --accent-deep: #A87C00;
+  --accent-ink: #1B1600;
+  --stripe: #141B21;
+  --steel: #2E4A5C;
+  --good: #14654A;
+  --bad: #A2351B;
+  --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-data: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10161B; --surface: #18212A; --sunk: #0B1014; --ink: #E8EEF2; --muted: #96A4AF;
+    --line: #2D3A46; --accent: #FFC81F; --accent-deep: #9A7400; --accent-ink: #1B1600;
+    --stripe: #0B1014; --steel: #6C93AA; --good: #55CDA0; --bad: #FF8B6B;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10161B; --surface: #18212A; --sunk: #0B1014; --ink: #E8EEF2; --muted: #96A4AF;
+  --line: #2D3A46; --accent: #FFC81F; --accent-deep: #9A7400; --accent-ink: #1B1600;
+  --stripe: #0B1014; --steel: #6C93AA; --good: #55CDA0; --bad: #FF8B6B;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+
+/* ---------- header ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; }
+.mark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 62%;
+  font-size: clamp(3.2rem, 11vw, 5.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  animation: squeeze 1s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes squeeze { from { font-stretch: 125%; } to { font-stretch: 62%; } }
+.lede { margin: 10px 0 0; max-width: 34ch; font-size: 1.0625rem; color: var(--muted); text-wrap: balance; }
+.spec {
+  margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 8px;
+  font-family: var(--font-data); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.spec li { border: 1px solid var(--line); border-radius: 3px; padding: 3px 8px; color: var(--muted); }
+
+/* ---------- bench ---------- */
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.feed { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+
+.drop {
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+  padding: 26px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px;
+  transition: border-color .15s, background-color .15s;
+}
+.drop.over { border-color: var(--accent); border-style: solid; background: var(--surface); }
+.drop h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-stretch: 75%; font-size: 1.6rem; line-height: 1.1; }
+.drop p { margin: 4px 0 0; color: var(--muted); font-size: 0.9375rem; max-width: 44ch; }
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-weight: 700; font-size: 1rem; line-height: 1.2;
+  color: var(--accent-ink); background: var(--accent);
+  border: 0; border-radius: 5px; padding: 12px 20px;
+  box-shadow: 0 4px 0 var(--accent-deep);
+  cursor: pointer; user-select: none;
+  transition: transform .06s, box-shadow .06s;
+}
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-deep); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, .vh:focus-visible + .btn, .mini:focus-visible, select:focus-visible, input[type="range"]:focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+.btn.wide { width: 100%; }
+
+.listhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.listhead h2 { margin: 0; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.linkbtn { font: inherit; font-size: 0.875rem; color: var(--muted); background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkbtn:hover { color: var(--ink); }
+.linkbtn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.samplenote { margin: -8px 0 0; font-size: 0.875rem; color: var(--muted); }
+
+.rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  grid-template-areas: "thumb info nums acts";
+  gap: 6px 14px; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+}
+.thumb {
+  grid-area: thumb; width: 44px; height: 44px; border-radius: 4px; overflow: hidden;
+  background: var(--sunk); color: var(--muted);
+  display: grid; place-items: center;
+  font-family: var(--font-data); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.info { grid-area: info; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.nm { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.chip {
+  flex: none; font-family: var(--font-data); font-size: 0.6875rem; letter-spacing: 0.04em; text-transform: uppercase;
+  border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; color: var(--muted);
+}
+.meta { font-size: 0.8125rem; color: var(--muted); }
+.row[data-status="error"] .meta { color: var(--bad); }
+.bar { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; margin-top: 3px; }
+.bar i { display: block; height: 100%; width: 100%; background: var(--steel); border-radius: 3px; transition: width .7s cubic-bezier(.2, .8, .2, 1); }
+.row[data-status="working"] .bar i, .row[data-status="queued"] .bar i { animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: .45; } }
+.nums {
+  grid-area: nums; display: flex; align-items: baseline; gap: 6px; justify-content: flex-end; flex-wrap: wrap;
+  font-family: var(--font-data); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap;
+  min-width: 25ch;
+}
+.nums .before { color: var(--muted); }
+.nums .arrow { color: var(--muted); }
+.nums .after { font-weight: 500; }
+.nums .pct { min-width: 4.2ch; text-align: right; color: var(--good); font-weight: 500; }
+.nums .pct.zero { color: var(--muted); }
+.acts { grid-area: acts; display: flex; gap: 6px; }
+.mini {
+  font: inherit; font-size: 0.8125rem; font-weight: 600; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+  padding: 6px 10px; cursor: pointer; white-space: nowrap;
+}
+.mini:hover:not(:disabled) { border-color: var(--ink); }
+.mini:disabled { opacity: .45; cursor: not-allowed; }
+.mini.x { padding-inline: 9px; }
+.empty { margin: 0; padding: 22px 0; color: var(--muted); border-bottom: 1px solid var(--line); }
+
+.facts { margin: 4px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.facts div { min-width: 0; }
+.facts dt { font-weight: 700; font-size: 0.9375rem; }
+.facts dd { margin: 2px 0 0; font-size: 0.875rem; color: var(--muted); }
+
+/* ---------- press ---------- */
+.press {
+  min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 20px; display: flex; flex-direction: column; gap: 18px;
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+.gauge { display: flex; gap: 20px; align-items: stretch; }
+.chamber {
+  --r: 1;
+  position: relative; flex: none; width: 92px; height: 172px;
+  border: 2px solid var(--ink); border-top: 0; border-radius: 0 0 6px 6px;
+  background: var(--sunk); overflow: hidden;
+}
+.chamber .load, .chamber .plate, .chamber .rod { transition: height .7s cubic-bezier(.2, .8, .2, 1), bottom .7s cubic-bezier(.2, .8, .2, 1); }
+.chamber .load { position: absolute; left: 0; right: 0; bottom: 0; height: calc((100% - 14px) * var(--r)); background: var(--steel); }
+.chamber .plate {
+  position: absolute; left: 0; right: 0; height: 14px; bottom: calc((100% - 14px) * var(--r));
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 7px, var(--stripe) 7px 14px);
+}
+.chamber .rod { position: absolute; left: 50%; width: 12px; margin-left: -6px; top: 0; bottom: calc((100% - 14px) * var(--r) + 14px); background: var(--muted); }
+.chamber .tick { position: absolute; right: 0; width: 10px; height: 2px; background: var(--ink); opacity: .35; }
+.chamber .tick:nth-of-type(1) { bottom: calc((100% - 14px) * .25); }
+.chamber .tick:nth-of-type(2) { bottom: calc((100% - 14px) * .5); width: 16px; }
+.chamber .tick:nth-of-type(3) { bottom: calc((100% - 14px) * .75); }
+.readout { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+.big { margin: 0; font-family: var(--font-display); font-weight: 900; font-stretch: 62%; font-size: 4.25rem; line-height: 0.85; font-variant-numeric: tabular-nums; }
+.bigsub { margin: 6px 0 0; font-size: 0.875rem; color: var(--muted); }
+.sizes { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-family: var(--font-data); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.sizes dt { color: var(--muted); }
+.sizes dd { margin: 0; text-align: right; }
+.sizes dd.after { font-weight: 500; }
+
+.savewrap { display: flex; flex-direction: column; gap: 8px; }
+.status { margin: 0; min-height: 1.4em; font-size: 0.875rem; color: var(--muted); overflow-wrap: anywhere; }
+.status.good { color: var(--good); }
+.status.bad { color: var(--bad); }
+
+.settings { border: 0; margin: 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.settings legend { padding: 0; float: left; width: 100%; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; clear: both; }
+.field .lab { display: flex; justify-content: space-between; gap: 10px; font-size: 0.9375rem; font-weight: 600; }
+.field output { font-family: var(--font-data); font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
+input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+select {
+  font: inherit; font-size: 0.9375rem; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; width: 100%;
+}
+
+@media (max-width: 860px) {
+  .bench { grid-template-columns: minmax(0, 1fr); }
+  .press { position: static; }
+}
+@media (max-width: 600px) {
+  .row { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "thumb info info" "nums nums acts"; }
+  .nums { justify-content: flex-start; min-width: 0; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .drop { padding: 20px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark, .row .bar i { animation: none !important; }
+  .bar i, .chamber .load, .chamber .plate, .chamber .rod, .btn { transition: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 class="mark">Squish</h1>
+      <p class="lede">Make files smaller. Drop them in, watch them shrink, save them back.</p>
+    </div>
+    <ul class="spec" aria-label="About this app">
+      <li>Free</li>
+      <li>No upload</li>
+      <li>Runs in your browser</li>
+    </ul>
+  </header>
+
+  <main class="bench">
+    <section class="feed" aria-label="Files">
+      <div class="drop" id="drop">
+        <div>
+          <h2>Drop files here</h2>
+          <p>Photos get re-encoded smaller. Everything else gets packed into a zip. You can also paste a file.</p>
+        </div>
+        <div>
+          <input class="vh" type="file" id="pick" multiple>
+          <label class="btn" for="pick">Choose files</label>
+        </div>
+      </div>
+
+      <div class="listhead">
+        <h2 id="count">Files</h2>
+        <button class="linkbtn" type="button" id="clear" hidden>Clear all</button>
+      </div>
+      <p class="samplenote" id="samplenote" hidden>These three are sample files so you can see it work. They clear out when you add your own.</p>
+
+      <ul class="rows" id="rows"></ul>
+      <p class="empty" id="empty">No files yet. Drop some above and each one shows up here with its before and after size.</p>
+
+      <dl class="facts">
+        <div>
+          <dt>Photos shrink the most</dt>
+          <dd>JPG, PNG and WebP are re-encoded at the quality you pick. Lower quality means a smaller file.</dd>
+        </div>
+        <div>
+          <dt>Documents zip well</dt>
+          <dd>Text, spreadsheets and project files pack down a lot. Videos, music and PDFs are already packed tight and barely change.</dd>
+        </div>
+        <div>
+          <dt>Nothing is uploaded</dt>
+          <dd>The work happens on your device, which is why it is free and private.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <aside class="press" aria-label="Result and settings">
+      <div class="gauge">
+        <div class="chamber" id="chamber" aria-hidden="true">
+          <span class="tick"></span><span class="tick"></span><span class="tick"></span>
+          <div class="load"></div>
+          <div class="rod"></div>
+          <div class="plate"></div>
+        </div>
+        <div class="readout">
+          <div>
+            <p class="big" id="big">0%</p>
+            <p class="bigsub" id="bigsub">smaller</p>
+          </div>
+          <dl class="sizes">
+            <dt>Before</dt><dd id="tbefore">0 B</dd>
+            <dt>After</dt><dd class="after" id="tafter">0 B</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="savewrap">
+        <button class="btn wide" type="button" id="saveall" disabled>Save all as a zip</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+
+      <fieldset class="settings">
+        <legend>Photo settings</legend>
+        <div class="field">
+          <label class="lab" for="quality"><span>Quality</span><output id="qout" for="quality">75 · balanced</output></label>
+          <input type="range" id="quality" min="30" max="95" step="5" value="75">
+        </div>
+        <div class="field">
+          <label class="lab" for="maxedge"><span>Largest side</span></label>
+          <select id="maxedge">
+            <option value="0" selected>Keep original size</option>
+            <option value="3840">4K, 3840 px</option>
+            <option value="2560">2560 px</option>
+            <option value="1920">Full HD, 1920 px</option>
+            <option value="1280">1280 px</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lab" for="format"><span>Save photos as</span></label>
+          <select id="format">
+            <option value="smart" selected>Smart pick (recommended)</option>
+            <option value="jpg">JPG, opens everywhere</option>
+            <option value="webp">WebP, smallest</option>
+          </select>
+        </div>
+      </fieldset>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    drop: $('drop'), pick: $('pick'), rows: $('rows'), empty: $('empty'), count: $('count'),
+    clear: $('clear'), samplenote: $('samplenote'), chamber: $('chamber'), big: $('big'), bigsub: $('bigsub'),
+    tbefore: $('tbefore'), tafter: $('tafter'), saveall: $('saveall'), status: $('status'),
+    quality: $('quality'), qout: $('qout'), maxedge: $('maxedge'), format: $('format'),
+  };
+
+  const state = { items: [], dl: undefined /* undefined = not known yet, false = cannot save here */ };
+  const rowEls = new Map();
+  let uid = 0;
+  let pumping = false;
+
+  const hasViewer = !!(window.claude && typeof window.claude.use === 'function');
+  const dlReady = hasViewer ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+  if (hasViewer) {
+    dlReady.then((d) => {
+      state.dl = d ? d : false;
+      if (!d) say('Saving is not available in this view. Open this page in Claude in a browser to save files.', 'bad');
+      state.items.forEach(paint);
+      paintTotals();
+    });
+  }
+
+  /* ---------- helpers ---------- */
+  const IMG_EXT = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  function extOf(name) { const m = /\.([^.\\/]+)$/.exec(name); return m ? m[1].toLowerCase() : ''; }
+  function baseOf(name) { const e = extOf(name); return e ? name.slice(0, -(e.length + 1)) : name; }
+  function imageType(file) {
+    if (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp') return file.type;
+    return IMG_EXT[extOf(file.name)] || '';
+  }
+  function fmtSize(n) {
+    if (n < 1024) return n + ' B';
+    const u = ['KB', 'MB', 'GB'];
+    let i = -1;
+    do { n /= 1024; i++; } while (n >= 1024 && i < 2);
+    return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + ' ' + u[i];
+  }
+  function say(msg, tone) {
+    els.status.textContent = msg || '';
+    els.status.className = 'status' + (tone ? ' ' + tone : '');
+  }
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  async function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    const STEP = 8 * 1024 * 1024;
+    for (let start = 0; start < bytes.length; start += STEP) {
+      const end = Math.min(bytes.length, start + STEP);
+      for (let i = start; i < end; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      if (end < bytes.length) await tick();
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function readSettings() {
+    return { quality: +els.quality.value, maxEdge: +els.maxedge.value, format: els.format.value };
+  }
+  function qualityWord(q) {
+    return q >= 90 ? 'near original' : q >= 70 ? 'balanced' : q >= 50 ? 'small' : 'tiny, visible loss';
+  }
+
+  /* ---------- compressing ---------- */
+  async function decode(file) {
+    if (typeof createImageBitmap === 'function') {
+      try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { /* try next */ }
+      try { return await createImageBitmap(file); } catch (e) { /* try next */ }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const toBlob = (canvas, type, q) => new Promise((res) => canvas.toBlob(res, type, q));
+
+  async function squishImage(it, s) {
+    const src = await decode(it.file);
+    const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
+    if (!w || !h) throw new Error('empty image');
+    let scale = 1;
+    const long = Math.max(w, h);
+    if (s.maxEdge && long > s.maxEdge) scale = s.maxEdge / long;
+    const MAX_PIXELS = 16e6; // phones refuse canvases much larger than this
+    if (w * h * scale * scale > MAX_PIXELS) scale = Math.sqrt(MAX_PIXELS / (w * h));
+    const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+
+    const srcType = imageType(it.file);
+    let type = s.format === 'jpg' ? 'image/jpeg' : s.format === 'webp' ? 'image/webp' : (srcType === 'image/jpeg' ? 'image/jpeg' : 'image/webp');
+
+    const canvas = document.createElement('canvas');
+    canvas.width = cw; canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, cw, ch);
+    if (src.close) src.close();
+
+    if (!it.thumb) {
+      const t = document.createElement('canvas');
+      t.width = 88; t.height = 88;
+      const k = Math.max(88 / cw, 88 / ch);
+      t.getContext('2d').drawImage(canvas, (88 - cw * k) / 2, (88 - ch * k) / 2, cw * k, ch * k);
+      try { it.thumb = t.toDataURL('image/jpeg', 0.7); } catch (e) { /* no thumb */ }
+    }
+
+    const flatten = () => {
+      const c2 = document.createElement('canvas');
+      c2.width = cw; c2.height = ch;
+      const x = c2.getContext('2d');
+      x.fillStyle = '#ffffff';
+      x.fillRect(0, 0, cw, ch);
+      x.drawImage(canvas, 0, 0);
+      return c2;
+    };
+    let blob = await toBlob(type === 'image/jpeg' ? flatten() : canvas, type, s.quality / 100);
+    if (!blob || blob.type !== type) { // this browser cannot write WebP
+      type = 'image/jpeg';
+      blob = await toBlob(flatten(), type, s.quality / 100);
+    }
+    if (!blob) throw new Error('could not encode');
+
+    const resized = cw !== w || ch !== h;
+    if (blob.size >= it.size) {
+      it.out = it.file; it.outName = it.name; it.outSize = it.size;
+      it.note = 'Already small. Kept as is.';
+    } else {
+      const label = type === 'image/jpeg' ? 'JPG' : 'WebP';
+      it.out = blob; it.outSize = blob.size;
+      it.outName = baseOf(it.name) + (type === 'image/jpeg' ? '.jpg' : '.webp');
+      it.note = 'Photo, saved as ' + label + ' at quality ' + s.quality + (resized ? ', resized to ' + cw + ' × ' + ch : '');
+    }
+  }
+
+  async function squishFile(it) {
+    const buf = await it.file.arrayBuffer();
+    it.crc = await crc32(new Uint8Array(buf));
+    it.method = 0; it.out = it.file; it.outSize = it.size; it.outName = it.name;
+    let shrunk = false, canDeflate = typeof CompressionStream === 'function';
+    if (canDeflate && it.size > 0) {
+      try {
+        const stream = new Blob([buf]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        const packed = await new Response(stream).blob();
+        if (packed.size < it.size) { it.out = packed; it.outSize = packed.size; it.method = 8; shrunk = true; }
+      } catch (e) { canDeflate = false; }
+    }
+    if (!canDeflate) it.note = 'This browser can bundle files into a zip but not shrink them.';
+    else if (!shrunk || it.outSize / it.size > 0.98) it.note = 'Already packed tight. Zipping saves almost nothing.';
+    else it.note = 'Zipped';
+  }
+
+  async function pump() {
+    if (pumping) return;
+    pumping = true;
+    try {
+      for (;;) {
+        const it = state.items.find((i) => i.status === 'queued');
+        if (!it) break;
+        it.status = 'working';
+        const rev = it.rev;
+        paint(it); paintTotals();
+        await tick();
+        try {
+          if (it.kind === 'image') await squishImage(it, readSettings());
+          else await squishFile(it);
+          it.status = it.rev !== rev ? 'queued' : 'done';
+        } catch (e) {
+          if (it.kind === 'image') { it.kind = 'file'; it.status = 'queued'; } // unreadable picture: zip it instead
+          else { it.status = 'error'; it.out = null; it.note = 'Could not read this file. It may be too large for the browser.'; }
+        }
+        if (state.items.includes(it)) paint(it);
+        paintTotals();
+      }
+    } finally {
+      pumping = false;
+      paintTotals();
+    }
+  }
+
+  /* ---------- zip writer (stored + deflate, no zip64) ---------- */
+  function dosStamp(ms) {
+    const d = new Date(ms || Date.now());
+    const year = Math.max(1980, d.getFullYear());
+    return {
+      time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+      date: ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+    };
+  }
+  function uniqueName(name, used) {
+    let clean = name.replace(/[\\/]+/g, '_') || 'file';
+    let candidate = clean, n = 2;
+    while (used.has(candidate.toLowerCase())) {
+      const e = extOf(clean);
+      candidate = baseOf(clean) + ' (' + n++ + ')' + (e ? '.' + e : '');
+    }
+    used.add(candidate.toLowerCase());
+    return candidate;
+  }
+  async function buildZip(items) {
+    if (items.length > 65535) throw { code: 'zip_limit' };
+    const enc = new TextEncoder();
+    const used = new Set();
+    const local = [], central = [];
+    let offset = 0, cdSize = 0;
+    for (const it of items) {
+      const nameBytes = enc.encode(uniqueName(it.outName, used));
+      let crc = it.crc, method = it.method, usize = it.size;
+      if (it.kind === 'image') {
+        crc = await crc32(new Uint8Array(await it.out.arrayBuffer()));
+        method = 0; usize = it.out.size;
+      }
+      const csize = it.out.size;
+      const { time, date } = dosStamp(it.file.lastModified);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, method, true); lh.setUint16(10, time, true); lh.setUint16(12, date, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, csize, true); lh.setUint32(22, usize, true);
+      lh.setUint16(26, nameBytes.length, true); lh.setUint16(28, 0, true);
+      local.push(lh.buffer, nameBytes, it.out);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+      ch.setUint16(8, 0x0800, true); ch.setUint16(10, method, true); ch.setUint16(12, time, true);
+      ch.setUint16(14, date, true); ch.setUint32(16, crc, true); ch.setUint32(20, csize, true);
+      ch.setUint32(24, usize, true); ch.setUint16(28, nameBytes.length, true);
+      ch.setUint32(42, offset, true);
+      central.push(ch.buffer, nameBytes);
+      cdSize += 46 + nameBytes.length;
+      offset += 30 + nameBytes.length + csize;
+      if (offset > 0xFFFFFFFF || usize > 0xFFFFFFFF) throw { code: 'zip_limit' };
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, items.length, true); end.setUint16(10, items.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...local, ...central, end.buffer], { type: 'application/zip' });
+  }
+
+  /* ---------- saving ---------- */
+  async function saveBlob(filename, blob) {
+    if (!hasViewer) { // a copy of this page opened on its own: the browser can download directly
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      return;
+    }
+    const d = await dlReady;
+    if (!d) throw { code: 'unavailable' };
+    await d.save({ filename, data: blob });
+  }
+  function explain(err) {
+    switch (err && err.code) {
+      case 'declined': return ['Save cancelled. Nothing was saved.', ''];
+      case 'rate_limited': return ['One save at a time. Wait a moment, then press Save again.', 'bad'];
+      case 'too_large': return ['That file is too large to save from here. Remove a few files and try again.', 'bad'];
+      case 'rejected_extension':
+      case 'extension_not_enabled': return ['That file type cannot be saved from here.', 'bad'];
+      case 'host_unavailable': return ['This app cannot save files. Open this page in a browser or on a computer to save.', 'bad'];
+      case 'zip_limit': return ['That is more than one zip can hold (4 GB). Remove a few files and try again.', 'bad'];
+      default: return ['Saving is not available right now. Try again, or open this page in Claude in a browser.', 'bad'];
+    }
+  }
+  async function runSave(make) {
+    els.saveall.disabled = true;
+    try {
+      say('Getting your file ready…');
+      const { filename, blob } = await make();
+      await saveBlob(filename, blob);
+      say('Saved ' + filename + ' (' + fmtSize(blob.size) + ')', 'good');
+    } catch (err) {
+      const [msg, tone] = explain(err);
+      say(msg, tone);
+    } finally { paintTotals(); }
+  }
+  function saveOne(it) {
+    return runSave(async () => {
+      if (it.kind === 'image') return { filename: it.outName, blob: it.out };
+      return { filename: baseOf(it.name) + '.zip', blob: await buildZip([it]) };
+    });
+  }
+  function saveAll() {
+    const done = state.items.filter((i) => i.status === 'done');
+    if (!done.length) return;
+    if (done.length === 1) return saveOne(done[0]);
+    return runSave(async () => ({ filename: 'squished-files.zip', blob: await buildZip(done) }));
+  }
+
+  /* ---------- rendering ---------- */
+  function makeRow(it) {
+    const li = document.createElement('li');
+    li.className = 'row';
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const thumb = mk('div', 'thumb', (extOf(it.name) || 'file').slice(0, 4));
+    const info = mk('div', 'info');
+    const name = mk('div', 'name');
+    name.appendChild(mk('span', 'nm', it.name));
+    if (it.sample) name.appendChild(mk('span', 'chip', 'Sample'));
+    const bar = mk('div', 'bar'); bar.appendChild(mk('i'));
+    info.append(name, mk('div', 'meta'), bar);
+    const nums = mk('div', 'nums');
+    nums.append(mk('span', 'before'), mk('span', 'arrow', '→'), mk('span', 'after'), mk('span', 'pct'));
+    const acts = mk('div', 'acts');
+    const save = mk('button', 'mini save', 'Save');
+    save.type = 'button';
+    save.setAttribute('aria-label', 'Save ' + it.name);
+    save.addEventListener('click', () => saveOne(it));
+    const x = mk('button', 'mini x', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Remove ' + it.name);
+    x.addEventListener('click', () => removeItem(it));
+    acts.append(save, x);
+    li.append(thumb, info, nums, acts);
+    return li;
+  }
+  function paint(it) {
+    let el = rowEls.get(it.id);
+    if (!el) { el = makeRow(it); rowEls.set(it.id, el); els.rows.appendChild(el); }
+    const q = (s) => el.querySelector(s);
+    el.dataset.status = it.status;
+    const th = q('.thumb');
+    if (it.thumb && !th.firstElementChild) {
+      th.textContent = '';
+      const im = new Image();
+      im.alt = '';
+      im.src = it.thumb;
+      th.appendChild(im);
+    }
+    const done = it.status === 'done';
+    q('.meta').textContent = done || it.status === 'error' ? it.note : it.status === 'working' ? 'Squishing…' : 'Waiting';
+    q('.before').textContent = fmtSize(it.size);
+    q('.after').textContent = done ? fmtSize(it.outSize) : it.status === 'error' ? 'failed' : '…';
+    const ratio = done && it.size ? Math.min(1, it.outSize / it.size) : 1;
+    q('.bar i').style.width = (ratio * 100).toFixed(1) + '%';
+    const pct = done && it.size ? Math.round((1 - ratio) * 100) : null;
+    const p = q('.pct');
+    p.textContent = pct === null ? '' : pct > 0 ? '−' + pct + '%' : '0%';
+    p.classList.toggle('zero', pct === 0);
+    const save = q('.save');
+    save.textContent = it.kind === 'image' ? 'Save' : 'Save zip';
+    save.disabled = !done || state.dl === false;
+  }
+  function paintTotals() {
+    const items = state.items, n = items.length;
+    const busy = items.some((i) => i.status === 'queued' || i.status === 'working');
+    const done = items.filter((i) => i.status === 'done');
+    const before = items.reduce((a, i) => a + i.size, 0);
+    const after = items.reduce((a, i) => a + (i.status === 'done' ? i.outSize : i.size), 0);
+    const r = before ? Math.min(1, after / before) : 1;
+    els.chamber.style.setProperty('--r', Math.max(0.02, r).toFixed(4));
+    els.big.textContent = Math.round((1 - r) * 100) + '%';
+    els.bigsub.textContent = !n ? 'smaller, once you add files' : busy ? 'smaller so far' : 'smaller';
+    els.tbefore.textContent = fmtSize(before);
+    els.tafter.textContent = fmtSize(after);
+    els.count.textContent = n ? n + (n === 1 ? ' file' : ' files') : 'Files';
+    els.empty.hidden = n > 0;
+    els.clear.hidden = n === 0;
+    els.samplenote.hidden = !items.some((i) => i.sample);
+    els.saveall.textContent = done.length === 1 && n === 1
+      ? (done[0].kind === 'image' ? 'Save photo' : 'Save as a zip')
+      : 'Save all as a zip';
+    els.saveall.disabled = busy || !done.length || state.dl === false;
+  }
+
+  /* ---------- list changes ---------- */
+  function removeItem(it) {
+    state.items = state.items.filter((i) => i !== it);
+    const el = rowEls.get(it.id);
+    if (el) el.remove();
+    rowEls.delete(it.id);
+    paintTotals();
+  }
+  function addFiles(files, sample) {
+    const list = Array.from(files || []).filter((f) => f && typeof f.size === 'number');
+    if (!list.length) return;
+    if (!sample) state.items.filter((i) => i.sample).forEach(removeItem);
+    for (const file of list) {
+      const it = {
+        id: ++uid, file, name: file.name || 'file', size: file.size, sample: !!sample,
+        kind: imageType(file) ? 'image' : 'file', status: 'queued', rev: 0,
+        out: null, outName: file.name || 'file', outSize: file.size, method: 0, crc: 0, note: '', thumb: '',
+      };
+      state.items.push(it);
+      paint(it);
+    }
+    if (!sample) say('');
+    paintTotals();
+    pump();
+  }
+
+  /* ---------- events ---------- */
+  els.pick.addEventListener('change', () => { addFiles(els.pick.files); els.pick.value = ''; });
+  els.clear.addEventListener('click', () => { state.items.slice().forEach(removeItem); say(''); });
+  els.saveall.addEventListener('click', saveAll);
+
+  let dragDepth = 0;
+  const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  window.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; els.drop.classList.add('over'); });
+  window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+  window.addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) els.drop.classList.remove('over'); });
+  window.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0; els.drop.classList.remove('over');
+    const files = [];
+    let folders = 0;
+    const dtItems = Array.from(e.dataTransfer.items || []);
+    if (dtItems.length) {
+      for (const d of dtItems) {
+        if (d.kind !== 'file') continue;
+        const entry = d.webkitGetAsEntry ? d.webkitGetAsEntry() : null;
+        if (entry && entry.isDirectory) { folders++; continue; }
+        const f = d.getAsFile();
+        if (f) files.push(f);
+      }
+    } else files.push(...Array.from(e.dataTransfer.files || []));
+    addFiles(files);
+    if (folders) say('Folders are not supported yet. Open the folder and drop the files inside it.', 'bad');
+  });
+  document.addEventListener('paste', (e) => {
+    const files = e.clipboardData ? Array.from(e.clipboardData.files || []) : [];
+    if (files.length) { e.preventDefault(); addFiles(files); }
+  });
+
+  let settingsTimer = 0;
+  function settingsChanged() {
+    const q = +els.quality.value;
+    els.qout.textContent = q + ' · ' + qualityWord(q);
+    clearTimeout(settingsTimer);
+    settingsTimer = setTimeout(() => {
+      for (const it of state.items) {
+        if (it.kind !== 'image') continue;
+        it.rev++;
+        if (it.status !== 'working') { it.status = 'queued'; paint(it); }
+      }
+      paintTotals();
+      pump();
+    }, 220);
+  }
+  els.quality.addEventListener('input', settingsChanged);
+  els.maxedge.addEventListener('change', settingsChanged);
+  els.format.addEventListener('change', settingsChanged);
+
+  /* ---------- sample files, made on the spot so the page opens working ---------- */
+  async function makeSamples() {
+    const out = [];
+    try {
+      const W = 1400, H = 933;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      const sky = x.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#1d3557'); sky.addColorStop(0.55, '#e07a5f'); sky.addColorStop(1, '#f2cc8f');
+      x.fillStyle = sky; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(W * 0.68, H * 0.56, 70, 0, Math.PI * 2); x.fill();
+      const hills = ['#3d405b', '#2b2d42', '#14213d'];
+      hills.forEach((col, k) => {
+        x.fillStyle = col; x.beginPath(); x.moveTo(0, H);
+        for (let i = 0; i <= W; i += 20) x.lineTo(i, H * (0.62 + k * 0.1) + Math.sin(i / (90 + k * 40) + k * 2) * (46 - k * 10) + Math.sin(i / 23 + k) * 6);
+        x.lineTo(W, H); x.closePath(); x.fill();
+      });
+      const px = x.getImageData(0, 0, W, H);
+      const d = px.data;
+      let seed = 1234567;
+      for (let i = 0; i < d.length; i += 4) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const g = ((seed >>> 24) - 128) / 9;
+        d[i] += g; d[i + 1] += g; d[i + 2] += g;
+      }
+      x.putImageData(px, 0, 0);
+      const png = await toBlob(c, 'image/png');
+      if (png) out.push(new File([png], 'sample-sunset-photo.png', { type: 'image/png' }));
+    } catch (e) { /* no canvas here: skip the photo */ }
+
+    const log = [];
+    for (let i = 1; i <= 5200; i++) {
+      const t = 3 + i * 2.31;
+      const hh = String(Math.floor(t / 3600)).padStart(2, '0'), mm = String(Math.floor(t / 60) % 60).padStart(2, '0'), ss = (t % 60).toFixed(3).padStart(6, '0');
+      log.push('[' + hh + ':' + mm + ':' + ss + '] frame ' + String(i).padStart(4, '0') + ' rendered in ' + (2 + (i * 37 % 90) / 100).toFixed(2) + ' s  (samples 128, denoise on)');
+    }
+    out.push(new File([log.join('\n')], 'sample-render-log.txt', { type: 'text/plain' }));
+
+    const cams = ['wide', 'close-up', 'over the shoulder', 'top down'];
+    const csv = ['shot,scene,duration_s,camera,notes'];
+    for (let i = 1; i <= 1800; i++) csv.push(i + ',' + (1 + Math.floor(i / 12)) + ',' + (2 + i % 7) + ',' + cams[i % 4] + ',take ' + (1 + i % 3) + ' approved');
+    out.push(new File([csv.join('\n')], 'sample-shot-list.csv', { type: 'text/csv' }));
+    return out;
+  }
+
+  paintTotals();
+  makeSamples().then((files) => { if (!state.items.length) addFiles(files, true); }).catch(() => {});
+})();
+</script>
+
+</body></html>

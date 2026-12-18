@@ -631,6 +631,31 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .rail em .roll{display:inline}  /* phones hid the hero's 30 of 57 along with the description lines */
 @media (min-width:600px) and (max-width:800px){.forms{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-5) var(--s-3)}}
 @media (max-width:900px){.row.chan{grid-template-columns:5rem minmax(0,1fr);column-gap:var(--s-4);row-gap:var(--s-1)}.row.chan>*{grid-column:2}.row.chan>.chanpic{grid-column:1;grid-row:1 / span 3;width:5rem;height:5rem;align-self:start}}
+/* the hangar and the arcade (2026-12-17) */
+.shot.live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:var(--black)}
+.shot.live.on video,.shot.live.on img{visibility:hidden}
+.shot.live .livego.primary{right:auto;left:50%;top:auto;bottom:var(--s-4);transform:translateX(-50%);background:var(--amber);border-color:var(--amber);color:var(--void)}
+.shot.live .livego.primary:active{transform:translateX(-50%) scale(.97)}
+@keyframes drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.1) translate(-1.5%,1%)}}
+.shot.live img.drift{animation:drift 14s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.shot.live img.drift{animation:none}}
+@media (max-width:700px){.shot.live video{object-fit:contain}}
+.forms.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1000px){.forms.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.forms.four{grid-template-columns:minmax(0,1fr)}}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-8) var(--s-5)}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{display:grid;gap:var(--s-3);align-content:start}
+.card .pic{position:relative;aspect-ratio:16/10;border-radius:var(--r-2);overflow:hidden;background:var(--black);box-shadow:0 0 0 1px var(--line)}
+.card .pic img,.card .pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.card .meta{margin-top:var(--s-2)}
+.card>p.small{color:var(--mist);max-width:52ch}
+.card .cta{margin-top:var(--s-2)}
+.arcnext{margin-top:var(--s-7);max-width:68ch}
+.subhead{margin:0 0 var(--s-6);font-size:clamp(1.25rem,1.6vw,1.5rem)}
+.tools{margin-top:var(--s-9)}
+.shot.live .livego{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -643,8 +668,8 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     <ul id="navlist">
       <li class="opt"><a href="#can">Skills</a></li>
       <li class="opt"><a href="#made">Work</a></li>
-      <li class="opt"><a href="#next">Next</a></li>
-      <li class="opt"><a href="#wip">Bench</a></li>
+      <li class="opt"><a href="#hangar">Robots</a></li>
+      <li class="opt"><a href="#games">Games</a></li>
       <li class="opt"><a href="#cases">Experience</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -745,22 +770,6 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
       </div>
     </article>
 
-    <article class="piece" id="bitsy">
-      <p class="meta small"><span class="state" style="--c:var(--ok)">Live demo</span><span>three.js</span><span>6 forms</span></p>
-      <h3>Bitsy BT-8</h3>
-      <figure class="shot live" id="bitsyStage"><img src="media/bitsy-cube.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Bitsy BT-8, a white armoured robot cube, in its interactive 3D viewer with form and colour controls"><button class="btn livego" id="bitsyGo" type="button" hidden>Tap to play with Bitsy</button></figure>
-      <p class="note small" id="bitsyHint" >Live 3D. Drag to rotate, scroll to zoom, pick a form or a colour line.</p>
-      <div class="cols under">
-        <div class="cta"><a class="btn primary" href="https://bitsy.arklonlabs.com/" target="_blank" rel="noopener">View live <span aria-hidden="true">↗</span></a></div>
-        <p class="body">A robot companion that starts as an armoured cube and unfolds into six forms: Spider, Shark, Scorpion, Manta, Wasp and Piranha. Each form has clickable sections, a full teardown, colour lines and live info cards. I directed the design and built it with my AI companion.</p>
-      </div>
-      <div class="bnext">
-        <div><h4>Bitsy's own</h4>
-          <p class="small dim">The cube he starts as and its unfold, the Shark, Scorpion and Manta models, the live colour sweep and the controls. They are built on cutaway's part helpers and tour.</p></div>
-        <div><h4>From cutaway</h4>
-          <p class="small dim">The Spider, Wasp and Piranha models and the film runtime are from <a href="https://github.com/Nyxera0x/cutaway" target="_blank" rel="noopener">cutaway</a>, restyled for Bitsy. Open source under the MIT licence, copyright 2026 Nyxera0x and whaleyxbt.</p></div>
-      </div>
-    </article>
 
 
     <article class="piece" id="kyvern">
@@ -805,30 +814,6 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
         </div>
       </div>
     </article>
-    <article class="piece" id="sentinelview">
-      <p class="meta small"><span class="state" style="--c:var(--ok)">Live</span><span>three.js</span><span>26 parts</span><span>Updated December 14</span></p>
-      <h3>Kyv, the Kyvern Sentinel</h3>
-      <figure class="shot live" id="sentinelStage" data-frame="https://kyvern.sentinel.arklonlabs.com/" data-frame-phone="https://kyvern.sentinel.arklonlabs.com/?hud=0" data-txt="sentinel/viewer.txt" data-base="sentinel/" data-name="Kyv"><img src="media/kyv-sentinel.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Kyv's page: a black, steel and gold robot with a V-shaped visor and a lit reactor in his chest, with the part list on the left and machinery readings on the right"><button class="btn livego" id="sentinelGo" type="button" hidden>Tap to play with Kyv</button></figure>
-      <p class="note small" id="sentinelHint">A capture of his page. The live viewer loads here in a moment.</p>
-      <div class="cols under">
-        <div class="cta"><a class="btn primary" href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">View live <span aria-hidden="true">↗</span></a></div>
-        <p class="body">Kyv is Kyvern's robot body, SN-01, live on his own page. His newest look landed between December 12 and 14: a Warden face with one V visor of light, a deeper reactor, striker feet, his name and K mark, and two ignition boosters on his back in place of the wings. He has three forms: the robot, Tron, and a fighter jet he takes himself apart to become. As a jet he flies his own routes, or you fly him with the WASD keys and Shift for the boosters. Six states run from standing guard to Full Throttle, with rocket racks, guns and flares firing. Every action has its own sound effect, made with ElevenLabs, and the guided tour takes him apart one part at a time. He works on phones too, with a thumb stick and pop-up menus.</p>
-      </div>
-    </article>
-    <article class="piece" id="sentinel">
-      <div class="cols">
-        <div>
-          <p class="meta small"><span>3D</span><span>Blender</span><span>three.js</span></p>
-          <h3>Kyvern's other forms</h3>
-        </div>
-        <p class="body">Kyvern is one assistant with more than one body. The Reactor above is his default form and the Sentinel, Kyv, is his robot body. His fighter jet form is built and flies in the live Sentinel above. His newest form is the Swarm: his body split into a school of small drones that print themselves out of light.</p>
-      </div>
-      <ul class="forms">
-        <li><img src="media/form-jet.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyv as a black and gold fighter jet with two ignition boosters burning blue, over a light grid"><p class="small"><span class="state" style="--c:var(--ok)">Built</span></p><h4>Fighter jet</h4><p class="small">Kyv's flying form. He takes himself apart and rebuilds as a jet with two ignition boosters, then flies his own routes or lets you fly him. Try it live above: Form, then Fighter jet.</p></li>
-        <li><img src="media/form-swarm.webp" width="800" height="600" loading="lazy" decoding="async" alt="A school of small pearl-white robot octopus drones with gold collars and violet arms, swimming over a dark deck"><p class="small"><span class="state" style="--c:var(--ok)">Live demo</span></p><h4>Swarm</h4><p class="small">Forty-eight octopus drones in pearl, violet and metallic gold. They print themselves out of particles, swim as a school, lock into an orb, draw the Kyvern mark and stand up as the Sentinel. <a href="https://claude.ai/artifact/2cH8o6ezLvNvG9R6sDeomB" target="_blank" rel="noopener">Open the Swarm ↗</a></p></li>
-        <li><img src="media/form-sentinel.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyv standing on his pad: a black, steel and gold robot with a V visor and a glowing reactor in his chest"><p class="small"><span class="state" style="--c:var(--ok)">Live</span></p><h4>Sentinel (Kyv)</h4><p class="small">His robot body, SN-01, built in Blender and running in the browser: 26 parts, three forms, six states, eight colour lines and a sound for every action. <a href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">View live ↗</a></p></li>
-      </ul>
-    </article>
     <article class="piece" id="lark">
       <div class="cols">
         <div>
@@ -870,6 +855,104 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   </div>
 </section>
 
+<section id="hangar">
+  <div class="wrap">
+    <div class="head">
+      <h2>The hangar</h2>
+      <p class="sub"><b>My robots, live.</b> Two robots I designed and directed, running in the browser. Each one plays a short loop. Press Play to take control right here, or open its full site in a new tab. Both work on phones.</p>
+    </div>
+
+    <article class="piece" id="sentinelview">
+      <p class="meta small"><span class="state" style="--c:var(--ok)">Live</span><span>three.js</span><span>Blender</span><span>3 forms</span><span>Updated December 16</span></p>
+      <h3>Kyv, the Kyvern Sentinel</h3>
+      <figure class="shot live" id="sentinelStage" data-frame="https://kyvern.sentinel.arklonlabs.com/" data-frame-phone="https://kyvern.sentinel.arklonlabs.com/?hud=0" data-txt="sentinel/viewer.txt" data-base="sentinel/" data-name="Kyv" data-ondemand="1"><video src="media/hangar/kyv-loop.mp4" poster="media/hangar/kyv-loop.webp" width="960" height="540" autoplay muted loop playsinline preload="metadata" aria-label="Kyv, a black, steel and gold robot, takes himself apart on his pad and rebuilds as the Drake, a robot wyvern on all fours, then breaks into a run"></video><button class="btn primary livego" id="sentinelGo" type="button">Play with Kyv here</button></figure>
+      <p class="note small" id="sentinelHint">A 7-second loop of the live model. Press Play to take control: drag to turn him, press a part, switch forms.</p>
+      <div class="cols under">
+        <div class="cta"><a class="btn primary" href="https://kyvern.sentinel.arklonlabs.com/" target="_blank" rel="noopener">Open the full site <span aria-hidden="true">↗</span></a></div>
+        <p class="body">Kyv is Kyvern's robot body, SN-01, live on his own page. His newest look landed between December 12 and 14: a Warden face with one V visor of light, a deeper reactor, striker feet, his name and K mark, and two ignition boosters on his back in place of the wings. He has three forms: the robot; the Drake, a wingless wyvern on all fours that breaks into a gallop; and a fighter jet he takes himself apart to become. As a jet he flies his own routes, or you fly him with the WASD keys and Shift for the boosters. Six states run from standing guard to Full Throttle, with rocket racks, guns and flares firing. Every action has its own sound effect, made with ElevenLabs, and the guided tour takes him apart one part at a time. He works on phones too, with a thumb stick and pop-up menus.</p>
+      </div>
+    </article>
+
+    <article class="piece" id="sentinel">
+      <div class="cols">
+        <div>
+          <p class="meta small"><span>Blender renders</span><span>three.js</span></p>
+          <h3>Kyv's forms</h3>
+        </div>
+        <p class="body">Kyvern is one assistant with more than one body: the Reactor is his default form and Kyv is his robot body. These pictures are rendered in Blender from the same model that runs live above, so what you see is what you can play.</p>
+      </div>
+      <ul class="forms four">
+        <li><img src="media/hangar/kyv-robot.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyv standing in a dark studio: a black, steel and gold robot with a V visor and a glowing reactor in his chest"><p class="small"><span class="state" style="--c:var(--ok)">Live</span></p><h4>Sentinel</h4><p class="small">His robot body, SN-01: six states, eight colour lines and a sound for every action.</p></li>
+        <li><img src="media/hangar/kyv-drake.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyv as the Drake: a robot wyvern on all fours with a long neck, a horned crest head and a tail"><p class="small"><span class="state" style="--c:var(--ok)">Live</span></p><h4>Drake</h4><p class="small">His beast form. His arms become front legs, and a neck, horned head and tail slide out of his body. He prowls, roars and gallops.</p></li>
+        <li><img src="media/hangar/kyv-jet.webp" width="800" height="600" loading="lazy" decoding="async" alt="Kyv as a black and gold fighter jet with two ignition boosters on its wings"><p class="small"><span class="state" style="--c:var(--ok)">Live</span></p><h4>Fighter jet</h4><p class="small">He takes himself apart and rebuilds as a jet, then flies his own routes or lets you fly him with WASD.</p></li>
+        <li><img src="media/hangar/hovercar.webp" width="960" height="600" loading="lazy" decoding="async" alt="A carbon-fibre hover car with purple thrusters floating above a night road"><p class="small"><span class="state">Concept</span></p><h4>Hover car</h4><p class="small">A levitating car in the Sentinel's style, with cruise, showroom, wireframe and exploded views. <a href="play/hovercar/index.html" target="_blank" rel="noopener">Open it ↗</a></p></li>
+      </ul>
+    </article>
+
+    <article class="piece" id="bitsy">
+      <p class="meta small"><span class="state" style="--c:var(--ok)">Live</span><span>three.js</span><span>6 forms</span></p>
+      <h3>Bitsy BT-8</h3>
+      <figure class="shot live" id="bitsyStage" data-frame="https://bitsy.arklonlabs.com/" data-name="Bitsy" data-ondemand="1"><img class="drift" src="media/hangar/bitsy-poster.webp" width="960" height="540" loading="lazy" decoding="async" alt="Bitsy BT-8, a white armoured robot cube, opening up as his Wasp form unfolds from inside"><button class="btn primary livego" id="bitsyGo" type="button">Play with Bitsy here</button></figure>
+      <p class="note small" id="bitsyHint">Press Play to take control: pick a form, drag to turn him, tap a part to take it apart.</p>
+      <div class="cols under">
+        <div class="cta"><a class="btn primary" href="https://bitsy.arklonlabs.com/" target="_blank" rel="noopener">Open the full site <span aria-hidden="true">↗</span></a></div>
+        <p class="body">A robot companion that starts as an armoured cube and unfolds into six forms: Spider, Shark, Scorpion, Manta, Wasp and Piranha. Each form has clickable sections, a full teardown, colour lines and live info cards. I directed the design and built it with my AI companion.</p>
+      </div>
+      <div class="bnext">
+        <div><h4>Bitsy's own</h4>
+          <p class="small dim">The cube he starts as and its unfold, the Shark, Scorpion and Manta models, the live colour sweep and the controls. They are built on cutaway's part helpers and tour.</p></div>
+        <div><h4>From cutaway</h4>
+          <p class="small dim">The Spider, Wasp and Piranha models and the film runtime are from <a href="https://github.com/Nyxera0x/cutaway" target="_blank" rel="noopener">cutaway</a>, restyled for Bitsy. Open source under the MIT licence, copyright 2026 Nyxera0x and whaleyxbt.</p></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="games">
+  <div class="wrap">
+    <div class="head">
+      <h2>Arklon Arcade</h2>
+      <p class="sub"><b>Games I'm making.</b> My game studio under Arklon Labs. Every game here runs in the browser and works on a phone. Press Play to open it in a new tab.</p>
+    </div>
+    <div class="arc">
+    <ul class="cards">
+      <li class="card"><div class="pic"><img src="media/games/halvenstar.webp" width="960" height="600" loading="lazy" decoding="async" alt="Halvenstar's four chibi heroes on display stands: Saffo the ember fox-kin, Lumaru the axolotl, Mossmund the stone golem and Kestrie the bird-folk"></div>
+        <p class="meta small"><span class="state" style="--c:var(--ok)">Playable preview</span><span>3D action</span></p>
+        <h3 class="h4">Halvenstar</h3>
+        <p class="small">A chibi elemental action game with a hidden sci-fi twist. Pick one of four heroes, fight waves of shadow creatures, collect element orbs and release them as triples, fusions and crown moves.</p>
+        <div class="cta"><a class="btn primary" href="play/halvenstar/index.html" target="_blank" rel="noopener">Play the arena <span aria-hidden="true">↗</span></a><a class="btn" href="play/halvenstar/characters.html" target="_blank" rel="noopener">Character sheets <span aria-hidden="true">↗</span></a></div></li>
+      <li class="card"><div class="pic"><video src="media/games/wriggle-down.mp4" poster="media/games/wriggle-down.webp" width="960" height="600" autoplay muted loop playsinline preload="none" aria-label="Wriggle Down gameplay: a pink earthworm tunnels through brown soil under a flower meadow, eating carrots and bonuses"></video></div>
+        <p class="meta small"><span class="state" style="--c:var(--ok)">Playable</span><span>3D, made for phones</span></p>
+        <h3 class="h4">Wriggle Down</h3>
+        <p class="small">Start as an earthworm, dig real 3D tunnels through five underground layers and evolve all the way to a badger. 15 levels with stars and a boss fight, plus a free dig mode.</p>
+        <div class="cta"><a class="btn primary" href="play/wriggle-down/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
+      <li class="card"><div class="pic"><img src="media/games/space-station.webp" width="960" height="600" loading="lazy" decoding="async" alt="Space Maintenance Station's title screen on a phone: a space station above a blue planet, with Catch, Clear, Build, Serve, Decide under the title"></div>
+        <p class="meta small"><span class="state" style="--c:var(--amber)">In development</span><span>Mobile game</span></p>
+        <h3 class="h4">Space Maintenance Station</h3>
+        <p class="small">Run a repair shop on a space station. Catch drifting modules with a 3D claw, clear and build rooms, fix what customers bring in, and make hard calls at night while an ark of refugees heads your way.</p>
+        <div class="cta"><a class="btn primary" href="play/space-station/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
+    </ul>
+    <p class="note small arcnext">Next in the arcade: tribute remakes of the classic Facebook games, made with my own art and code. Pocket Pets, Harvest Hollow, Bistro Block, Turbo Karts and Critter Clash are first.</p>
+    </div>
+
+    <div class="tools">
+    <h3 class="subhead">Small tools</h3>
+    <ul class="cards">
+      <li class="card"><div class="pic"><img src="media/games/hue-wash.webp" width="960" height="600" loading="lazy" decoding="async" alt="Hue Wash: a white washing machine with a round window, colour detergent bottles on a shelf and a mixed colour swatch"></div>
+        <p class="meta small"><span class="state" style="--c:var(--ok)">Playable</span><span>Colour toy</span></p>
+        <h3 class="h4">Hue Wash</h3>
+        <p class="small">A calming colour-mixing toy. Pour detergent colours into a washing machine, hit Wash and get your mix as a hex code. Sometimes a rubber duck pops out.</p>
+        <div class="cta"><a class="btn primary" href="play/hue-wash/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
+      <li class="card"><div class="pic"><img src="media/games/squish.webp" width="960" height="600" loading="lazy" decoding="async" alt="Squish file compressor: a drop zone, three sample files with their savings, and a gauge reading 89 percent smaller"></div>
+        <p class="meta small"><span class="state" style="--c:var(--ok)">Working</span><span>Web app</span></p>
+        <h3 class="h4">Squish</h3>
+        <p class="small">A free file compressor that runs in the browser. Drop files in and watch them shrink: photos are re-encoded smaller and everything else is zipped. Nothing is uploaded.</p>
+        <div class="cta"><a class="btn primary" href="play/squish/index.html" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></div></li>
+    </ul>
+    </div>
+  </div>
+</section>
+
 <section id="next">
   <div class="wrap">
     <div class="head">
@@ -881,7 +964,6 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
         <p class="meta small"><span class="state">Idea stage</span><span>Apps on my list</span></p>
         <h3>More apps I want to build</h3>
         <ul class="ideas">
-          <li><h4>Hue Washer</h4><p class="small">A playful, calming colour-mixing toy: you mix colours inside a washing machine drum and watch them blend. Made for restless hands and busy minds.</p></li>
           <li><h4>Camera preset</h4><p class="small">Photo adjustment with no AI. Light effects, exposure and presets only, applied to a photo or straight to the camera before the shot. It never edits the pixels of you or changes how you look.</p></li>
           <li><h4>Sticker and emoji packs</h4><p class="small">Text stickers and emoji packs for mobile, from my creative side.</p></li>
         </ul>
@@ -1209,42 +1291,6 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 <script>
-/* Bitsy: the live viewer loads when it nears the screen, takes the pointer only when asked, and rests when out of view */
-(() => {
-  const st = document.getElementById('bitsyStage'); if (!st) return;
-  const go = document.getElementById('bitsyGo'), hint = document.getElementById('bitsyHint');
-  const coarse = matchMedia('(hover:none),(pointer:coarse)').matches;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
-  if (!gl) { hint.textContent = 'This is a still, because this browser cannot draw 3D. The button below opens the live viewer.'; return; }
-  /* inside the frame, drawing waits while the viewer is out of view */
-  const GATE = '<script>(function(){var r=window.requestAnimationFrame.bind(window),q=[];window.__rest=false;' +
-    'window.requestAnimationFrame=function(f){if(window.__rest){q.push(f);return 0}return r(f)};' +
-    'window.__wake=function(){window.__rest=false;var a=q;q=[];a.forEach(function(f){r(f)})}})();<\/script>';
-  let fr = null, hot = false, scrolling = false, t = 0, seen = true;
-  const setHot = v => { if (hot === v) return; hot = v; st.classList.toggle('hot', v); if (coarse && fr) go.textContent = v ? 'Done' : 'Tap to play with Bitsy'; };
-  const rest = v => { const w = fr && fr.contentWindow; if (!w) return; try { if (v) w.__rest = true; else if (w.__wake) w.__wake(); } catch (e) {} };
-  const fail = () => { if (fr) { fr.remove(); fr = null; } st.classList.remove('on', 'hot'); go.hidden = true; hint.textContent = 'The live viewer did not load here, so this is a still. The button below opens it.'; };
-  const load = () => { if (fr) return; fr = document.createElement('iframe');
-    fr.title = 'Bitsy BT-8 interactive 3D viewer'; fr.allow = 'fullscreen';
-    fr.addEventListener('load', () => { if (!fr) return; st.classList.add('on'); if (!seen) rest(true); });
-    st.insertBefore(fr, go);
-    fr.src = 'https://bitsy.arklonlabs.com/'; };
-  if (coarse) { go.hidden = false; hint.textContent = 'Live 3D. Tap the button, then drag to rotate, pinch to zoom, pick a form or a colour line.'; }
-  if (reduce) { go.hidden = false; go.textContent = 'Load the live 3D viewer'; hint.textContent = 'A still is shown because your device asks for less motion. The button loads the live viewer.'; }
-  go.onclick = () => { if (!fr) { load(); if (!coarse) { go.hidden = true; setHot(true); return; } setHot(true); go.textContent = 'Done'; return; } setHot(!hot); };
-  if ('IntersectionObserver' in window) {
-    if (!reduce) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { load(); o.disconnect(); } }, { rootMargin: '500px 0px' }).observe(st);
-    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen) setHot(false); rest(!seen); }).observe(st);
-  } else if (!reduce) load();
-  if (!coarse) {
-    st.addEventListener('pointermove', () => { if (fr && !scrolling) setHot(true); });
-    st.addEventListener('pointerleave', () => setHot(false));
-    addEventListener('scroll', () => { setHot(false); scrolling = true; clearTimeout(t); t = setTimeout(() => { scrolling = false; }, 250); }, { passive: true });
-  }
-})();
-</script>
-<script>
 /* rolling numbers and the hover melt. Both stay still for reduced motion; the melt needs a mouse and WebGL. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1480,9 +1526,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function live(id, needsGl, liveHint, tapHint) {
     const st = document.getElementById(id + 'Stage'); if (!st) return;
     const go = document.getElementById(id + 'Go'), hint = document.getElementById(id + 'Hint'), name = st.dataset.name;
-    if (needsGl && !gl) return;
+    if (needsGl && !gl) { if (go) go.hidden = true; if (hint && st.dataset.ondemand) hint.textContent = 'This browser cannot draw 3D, so the full site link below is the way in.'; return; }
+    const onDemand = !!st.dataset.ondemand; /* the hangar: a loop plays until the visitor presses Play */
     let fr = null, hot = false, scrolling = false, t = 0, seen = true;
-    const setHot = v => { if (hot === v) return; hot = v; st.classList.toggle('hot', v); if (coarse && fr) go.textContent = v ? 'Done' : 'Tap to play with ' + name; };
+    const setHot = v => { if (hot === v) return; hot = v; st.classList.toggle('hot', v); if (coarse && fr) { go.textContent = v ? 'Done' : 'Tap to play with ' + name; go.classList.toggle('primary', !v); } };
     const rest = v => { const w = fr && fr.contentWindow; if (!w) return; try { if (v) w.__rest = true; else if (w.__wake) w.__wake(); } catch (e) {} };
     const fail = () => { if (fr) { fr.remove(); fr = null; } st.classList.remove('on', 'hot'); go.hidden = true; };
     const load = () => { if (fr) return; fr = document.createElement('iframe'); fr.title = name + ', live'; fr.allow = 'fullscreen';
@@ -1491,19 +1538,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (st.dataset.frame) { fr.src = (innerWidth < 640 && st.dataset.framePhone) || st.dataset.frame; return; }
       fetch(st.dataset.txt).then(r => { if (!r.ok) throw 0; return r.text(); })
         .then(html => { if (fr) fr.srcdoc = html.replace('<head>', '<head><base href="' + new URL(st.dataset.base, document.baseURI).href + '" target="_blank">' + GATE + (PHONE[id] || '')); }).catch(fail); };
-    if (coarse) go.hidden = false;
-    if (reduce) { go.hidden = false; go.textContent = 'Load ' + name + ' live'; }
+    if (coarse || onDemand) go.hidden = false;
+    if (reduce && !onDemand) { go.hidden = false; go.textContent = 'Load ' + name + ' live'; }
     go.onclick = () => { if (!fr) { load(); if (!coarse) go.hidden = true; setHot(true); if (coarse) go.textContent = 'Done'; return; } setHot(!hot); };
     if ('IntersectionObserver' in window) {
-      if (!reduce) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { load(); o.disconnect(); } }, {rootMargin: '400px 0px'}).observe(st);
+      if (!reduce && !onDemand) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { load(); o.disconnect(); } }, {rootMargin: '400px 0px'}).observe(st);
       new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen) setHot(false); rest(!seen); }).observe(st);
-    } else if (!reduce) load();
+    } else if (!reduce && !onDemand) load();
     if (!coarse) { st.addEventListener('pointermove', () => { if (fr && !scrolling) setHot(true); }); st.addEventListener('pointerleave', () => setHot(false));
       addEventListener('scroll', () => { setHot(false); scrolling = true; clearTimeout(t); t = setTimeout(() => { scrolling = false; }, 250); }, {passive: true}); }
   }
   live('reactor', false, 'Live: this is the Reactor from Kyvern\'s app. Press a state to see how he reacts.', 'Live: tap the button, then press a state to see how he reacts.');
   PHONE.sentinel = '<style>@media (max-width:600px){#hud .sections,#hud .mach,#hud .pad,#hud .plate,#hud .credit,#hud .hint,#hud .top{display:none!important}#hud .head{top:10px}#hud .head h1{font-size:20px}#hud .dock{bottom:12px}}</style>';
   live('sentinel', true, 'Live 3D. Drag to turn him, scroll to zoom, press a part, walk or fly with WASD.', 'Live 3D. Tap the button, then drag to turn him and press a part.');
+  live('bitsy', true, 'Live 3D. Pick a form, drag to turn him, scroll to zoom, press a part to take it apart.', 'Live 3D. Drag to turn him, pinch to zoom, pick a form. Tap Done to scroll the page again.');
 })();
 </script>
 <script type="module">

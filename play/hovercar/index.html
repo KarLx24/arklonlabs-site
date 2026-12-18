@@ -1,0 +1,279 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sentinel hovercar</title>
+<meta name="claude:search" content="An interactive 3D hover car in a carbon-fibre Kyvern Sentinel style, levitating above a night road with glowing purple thrusters and gold trim. Drag to orbit, switch between Cruise, Showroom, Wireframe and Exploded modes, and set the speed and hover height. Looks like a sci-fi concept car configurator or a flying car showroom.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: concept-car reveal, Kyvern Sentinel family
+   IDEA a night showroom where the car hovers over a live road, with Sentinel's mode switcher
+   PICTURE the full-screen 3D hovercar: carbon weave body, glass canopy, four purple thruster pods, gold trim
+   COLOUR night #07060b, ink #ece8f5, Kyvern purple #9b5cff, gold #e3b341
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT canvas fills the screen; name top-left, live readouts top-right, control bar at the bottom; phone: readouts under the name, controls in two rows */
+html,body{height:100%;margin:0}
+*{box-sizing:border-box;min-width:0}
+body{background:#07060b;color:#ece8f5;font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.hud{position:fixed;left:0;right:0;pointer-events:none;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 20px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font:600 clamp(28px,4vw,42px)/1.05 'Space Grotesk',system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:#a9a2bd;margin:6px 0 0;font-size:14px}
+.read{display:flex;gap:26px;text-align:right}
+.read div{display:grid;gap:2px}
+.read b{font:600 28px/1 'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read b small{font-size:14px;color:#a9a2bd;margin-left:3px}
+.read span{font-size:13px;color:#a9a2bd}
+.read .gold{color:#e3b341}
+.bot{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.panel{pointer-events:auto;max-width:900px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;background:rgba(15,13,24,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(155,92,255,.3);border-radius:14px;padding:12px 18px}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button{font:500 14px/1 Inter,system-ui,sans-serif;color:#ece8f5;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:0 14px;height:40px;cursor:pointer;transition:background .15s,border-color .15s}
+.modes button:hover{border-color:#9b5cff}
+.modes button:focus-visible{outline:2px solid #e3b341;outline-offset:2px}
+.modes button[aria-pressed=true]{background:#9b5cff;border-color:#b98cff;color:#fff}
+label{display:grid;gap:6px;font-size:13px;color:#a9a2bd}
+label .row{display:flex;justify-content:space-between;gap:8px}
+label output{color:#ece8f5;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#9b5cff var(--p,50%),rgba(255,255,255,.15) var(--p,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.15)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:#9b5cff}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#e3b341;border:3px solid #07060b;box-shadow:0 0 0 1px #e3b341}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#e3b341;border:3px solid #07060b}
+input[type=range]:focus-visible{outline:2px solid #e3b341;outline-offset:2px;border-radius:6px}
+.hint{text-align:center;color:#8d86a3;font-size:13px;margin:8px 0 0}
+#boot{position:fixed;inset:0;display:grid;place-items:center;color:#a9a2bd;font:500 15px Inter,system-ui,sans-serif;background:#07060b;transition:opacity .6s}
+#boot.gone{opacity:0;pointer-events:none}
+@media(max-width:760px){.panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 16px;padding:12px 14px}.modes{grid-column:1/-1}.modes button{flex:1 1 0;padding:0 8px}}
+@media(max-width:560px){.top{flex-direction:column;gap:10px}.read{text-align:left;gap:20px}.read b{font-size:22px}.hint{display:none}}
+</style>
+
+<div id="boot">Powering up thrusters…</div>
+<canvas id="c" tabindex="0" aria-label="3D model of a levitating car on a road. Drag to orbit."></canvas>
+
+<header class="hud top">
+  <div>
+    <h1>Sentinel HV-01</h1>
+    <p class="sub">Carbon hovercar, Kyvern Sentinel family</p>
+  </div>
+  <div class="read" aria-live="off">
+    <div><span>Speed</span><b id="rSpeed">0<small>km/h</small></b></div>
+    <div><span>Altitude</span><b id="rAlt">0<small>cm</small></b></div>
+    <div><span>Mode</span><b id="rMode" class="gold">Cruise</b></div>
+  </div>
+</header>
+
+<footer class="hud bot">
+  <div class="panel">
+    <div class="modes" role="group" aria-label="View mode">
+      <button data-m="cruise" aria-pressed="true">Cruise</button>
+      <button data-m="showroom" aria-pressed="false">Showroom</button>
+      <button data-m="wire" aria-pressed="false">Wireframe</button>
+      <button data-m="exploded" aria-pressed="false">Exploded</button>
+    </div>
+    <label for="spd"><span class="row">Speed <output id="oSpd">120 km/h</output></span><input id="spd" type="range" min="0" max="240" step="5" value="120"></label>
+    <label for="hov"><span class="row">Hover height <output id="oHov">60 cm</output></span><input id="hov" type="range" min="25" max="160" step="5" value="60"></label>
+  </div>
+  <p class="hint">Drag to orbit, scroll or pinch to zoom</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/Pass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const boot=$('boot');
+if(!window.THREE||!THREE.OrbitControls){boot.textContent='The 3D engine did not load. Check your connection and reload.';throw new Error('three missing')}
+THREE.ColorManagement.legacyMode=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const small=matchMedia('(max-width:760px)').matches;
+const cv=$('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio||1,small?1.5:2));
+R.outputEncoding=THREE.sRGBEncoding;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const BG=0x07060b;scene.background=new THREE.Color(BG);scene.fog=new THREE.Fog(BG,18,72);
+const cam=new THREE.PerspectiveCamera(36,1,0.1,220);
+const ctl=new THREE.OrbitControls(cam,cv);
+ctl.target.set(0,0.75,0);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=4.5;ctl.maxDistance=18;ctl.maxPolarAngle=Math.PI*0.485;ctl.autoRotateSpeed=1.4;
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;
+
+/* textures */
+function canvasTex(w,h,paint,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.encoding=THREE.sRGBEncoding;return t}
+const carbonTex=canvasTex(128,128,(g)=>{g.fillStyle='#09090b';g.fillRect(0,0,128,128);const s=16;for(let y=0;y<128;y+=s)for(let x=0;x<128;x+=s){const a=((x+y)/s)%2===0;const gr=a?g.createLinearGradient(x,y,x+s,y):g.createLinearGradient(x,y,x,y+s);gr.addColorStop(0,'#111115');gr.addColorStop(.5,'#2b2b33');gr.addColorStop(1,'#0e0e12');g.fillStyle=gr;g.fillRect(x+1,y+1,s-2,s-2)}});
+carbonTex.wrapS=carbonTex.wrapT=THREE.RepeatWrapping;carbonTex.repeat.set(2.2,2.2);carbonTex.anisotropy=R.capabilities.getMaxAnisotropy();
+const fadeTex=canvasTex(4,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,h)},false);
+const glowTex=canvasTex(128,128,(g)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)},false);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const winTex=canvasTex(64,128,(g)=>{g.fillStyle='#000';g.fillRect(0,0,64,128);for(let y=4;y<124;y+=8)for(let x=4;x<60;x+=8){const r=rnd();if(r>.72){g.fillStyle=r>.93?'#e3b341':r>.84?'#9b5cff':'#4a4060';g.fillRect(x,y,4,4)}}});
+
+/* materials */
+const glowCol=(hex,k)=>new THREE.Color(hex).multiplyScalar(k);
+const M={
+  carbon:new THREE.MeshPhysicalMaterial({color:0x8a8a96,map:carbonTex,metalness:.25,roughness:.38,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.55}),
+  trim:new THREE.MeshStandardMaterial({color:0x1b1a24,metalness:.85,roughness:.28,envMapIntensity:.5}),
+  gold:new THREE.MeshStandardMaterial({color:0xe3b341,metalness:1,roughness:.22,envMapIntensity:.9}),
+  glass:new THREE.MeshPhysicalMaterial({color:0xcbb8ff,metalness:0,roughness:.05,transmission:1,thickness:.35,ior:1.45,envMapIntensity:.9,clearcoat:1}),
+  cabin:new THREE.MeshStandardMaterial({color:0x0c0b10,roughness:.85}),
+  purple:new THREE.MeshBasicMaterial({color:glowCol(0xa46bff,1.7),toneMapped:false}),
+  head:new THREE.MeshBasicMaterial({color:glowCol(0xf3efff,2.6),toneMapped:false}),
+  tail:new THREE.MeshBasicMaterial({color:glowCol(0xb05cff,1.35),toneMapped:false}),
+  core:new THREE.MeshBasicMaterial({color:glowCol(0xc49bff,3.2),toneMapped:false}),
+  beam:new THREE.MeshBasicMaterial({color:0x8a4dff,alphaMap:fadeTex,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),
+  wire:new THREE.MeshBasicMaterial({color:0x9b5cff,wireframe:true,transparent:true,opacity:.55})
+};
+
+/* car */
+const car=new THREE.Group();car.name='car';scene.add(car);
+const parts=[];
+function part(obj,ex){car.add(obj);parts.push({o:obj,home:obj.position.clone(),ex:new THREE.Vector3(...ex)});return obj}
+function mesh(geo,mat,shadow=true){const m=new THREE.Mesh(geo,mat);m.castShadow=shadow;m.userData.mat=mat;return m}
+
+const body=new THREE.Shape();
+body.moveTo(-2.3,.24);body.lineTo(-2.36,.56);body.lineTo(-2.12,.72);body.lineTo(-.9,.78);body.lineTo(1.0,.66);
+body.quadraticCurveTo(2.05,.52,2.36,.33);body.lineTo(2.32,.17);body.quadraticCurveTo(0,.08,-2.3,.24);
+const bodyGeo=new THREE.ExtrudeGeometry(body,{depth:1.7,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:5,curveSegments:28});
+bodyGeo.translate(0,0,-.85);
+part(mesh(bodyGeo,M.carbon),[0,0,0]);
+
+const canopy=new THREE.Group();canopy.position.set(0,0,0);
+const cab=new THREE.Shape();cab.moveTo(-1.25,.72);cab.quadraticCurveTo(-.65,1.26,.2,1.22);cab.quadraticCurveTo(.95,1.12,1.32,.66);cab.lineTo(-1.25,.66);
+const cabGeo=new THREE.ExtrudeGeometry(cab,{depth:1.25,bevelEnabled:true,bevelThickness:.12,bevelSize:.08,bevelSegments:5,curveSegments:24});cabGeo.translate(0,0,-.625);
+canopy.add(mesh(cabGeo,M.glass,false));
+const seat=mesh(new THREE.BoxGeometry(1.3,.28,1.05),M.cabin,false);seat.position.set(-.15,.86,0);canopy.add(seat);
+part(canopy,[0,1.15,0]);
+
+const core=new THREE.Group();core.position.set(-1.72,.86,0);
+const orb=mesh(new THREE.SphereGeometry(.13,24,16),M.core,false);orb.position.y=.07;core.add(orb);
+core.add(mesh(new THREE.SphereGeometry(.24,32,16,0,Math.PI*2,0,Math.PI/2),M.glass,false));
+const coreRing=mesh(new THREE.TorusGeometry(.25,.025,10,40),M.gold);coreRing.rotation.x=Math.PI/2;core.add(coreRing);
+part(core,[-.4,1.0,0]);
+
+const spoiler=new THREE.Group();spoiler.position.set(-2.12,1.0,0);
+spoiler.add(mesh(new THREE.BoxGeometry(.42,.05,2.0),M.carbon));
+const lip=mesh(new THREE.BoxGeometry(.04,.06,2.0),M.gold);lip.position.set(-.21,.01,0);spoiler.add(lip);
+for(const z of[-.62,.62]){const st=mesh(new THREE.BoxGeometry(.08,.2,.05),M.trim);st.position.set(.06,-.12,z);spoiler.add(st)}
+part(spoiler,[-.7,.7,0]);
+
+const head=mesh(new THREE.BoxGeometry(.05,.045,1.5),M.head,false);head.position.set(2.43,.3,0);part(head,[.8,0,0]);
+const tail=mesh(new THREE.BoxGeometry(.05,.05,1.6),M.tail,false);tail.position.set(-2.46,.48,0);part(tail,[-.8,0,0]);
+for(const z of[-.985,.985]){const s=mesh(new THREE.BoxGeometry(3.3,.03,.012),M.gold,false);s.position.set(-.1,.44,z);part(s,[0,0,z*.9])}
+
+const beams=[];
+for(const[x,z]of[[1.45,1.02],[1.45,-1.02],[-1.45,1.02],[-1.45,-1.02]]){
+  const pod=new THREE.Group();pod.position.set(x,.13,z);
+  pod.add(mesh(new THREE.CylinderGeometry(.34,.3,.2,40),M.carbon));
+  const cap=mesh(new THREE.CylinderGeometry(.2,.2,.03,32),M.trim);cap.position.y=.11;pod.add(cap);
+  const ring=mesh(new THREE.TorusGeometry(.27,.03,10,48),M.purple,false);ring.rotation.x=Math.PI/2;ring.position.y=-.1;pod.add(ring);
+  const arm=mesh(new THREE.BoxGeometry(.5,.07,.3),M.trim);arm.position.set(-x*.06,.03,-Math.sign(z)*.3);pod.add(arm);
+  const bg=new THREE.CylinderGeometry(.26,.42,1,32,1,true);bg.translate(0,-.5,0);
+  const beam=new THREE.Mesh(bg,M.beam);beam.renderOrder=2;beam.position.y=-.1;beam.userData.beam=true;pod.add(beam);beams.push(beam);
+  part(pod,[x*.35,-.25,z*.75]);
+}
+
+/* road and world */
+const L=200;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x08070c,roughness:1,envMapIntensity:0}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(L,9.4),new THREE.MeshStandardMaterial({color:0x121119,roughness:.62,metalness:.1,envMapIntensity:.12}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;scene.add(road);
+for(const z of[-4.35,4.35]){const e=new THREE.Mesh(new THREE.BoxGeometry(L,.01,.07),new THREE.MeshBasicMaterial({color:0x6b3fd0}));e.position.set(0,.006,z);scene.add(e)}
+const DS=5,DN=Math.ceil(L/DS);
+const dashMat=new THREE.MeshBasicMaterial({color:0x8e8aa0});
+const dashes=new THREE.InstancedMesh(new THREE.BoxGeometry(1.6,.01,.09),dashMat,DN*2);scene.add(dashes);
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(6,3.6),new THREE.MeshBasicMaterial({map:glowTex,color:0x6a35d0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.y=.012;scene.add(glow);
+
+const poles=[];const PS=20,PN=Math.ceil(L/PS);
+const poleMat=new THREE.MeshStandardMaterial({color:0x22202b,metalness:.7,roughness:.4,envMapIntensity:.3});
+for(let i=0;i<PN;i++)for(const side of[-1,1]){
+  const g=new THREE.Group();
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,4.2,10),poleMat);p.position.y=2.1;g.add(p);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.08,.06,1.2),poleMat);arm.position.set(0,4.15,-side*.55);g.add(arm);
+  const lamp=new THREE.Mesh(new THREE.BoxGeometry(.5,.05,.16),side>0?M.purple:new THREE.MeshBasicMaterial({color:glowCol(0xe3b341,1.8)}));lamp.position.set(0,4.1,-side*1.05);g.add(lamp);
+  g.position.z=side*6.9;g.userData.i=i+(side>0?.5:0);scene.add(g);poles.push(g);
+}
+const towers=[];
+const towerMat=new THREE.MeshStandardMaterial({color:0x0b0a12,roughness:.9,envMapIntensity:.05,emissive:0xffffff,emissiveMap:winTex,emissiveIntensity:1});
+for(let i=0;i<46;i++){const h=4+rnd()*22,w=3+rnd()*5;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,3+rnd()*5),towerMat);const side=i%2?1:-1;b.position.set(0,h/2,side*(16+rnd()*22));b.userData.x0=rnd()*L;scene.add(b);towers.push(b)}
+const DUST=360,dPos=new Float32Array(DUST*3),dX0=new Float32Array(DUST);
+for(let i=0;i<DUST;i++){dX0[i]=rnd()*80;dPos[i*3+1]=.05+rnd()*3;dPos[i*3+2]=(rnd()-.5)*12}
+const dGeo=new THREE.BufferGeometry();dGeo.setAttribute('position',new THREE.BufferAttribute(dPos,3));
+const dust=new THREE.Points(dGeo,new THREE.PointsMaterial({color:0xb79cff,size:.035,transparent:true,opacity:.6,depthWrite:false}));scene.add(dust);
+
+/* lights */
+const key=new THREE.DirectionalLight(0xffffff,1.25);key.position.set(4,10,3.5);key.castShadow=true;
+key.shadow.mapSize.set(small?1024:2048,small?1024:2048);Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:30});key.shadow.radius=5;key.shadow.bias=-.0006;scene.add(key);
+const rim=new THREE.DirectionalLight(0x9b5cff,1.1);rim.position.set(-7,3,-5);scene.add(rim);
+const fill=new THREE.DirectionalLight(0xe3b341,.35);fill.position.set(6,1.5,-6);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0x8a7fb0,0x050408,.35));
+
+/* post */
+const rt=new THREE.WebGLRenderTarget(2,2,{type:THREE.HalfFloatType});
+const composer=new THREE.EffectComposer(R,rt);
+composer.addPass(new THREE.RenderPass(scene,cam));
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(2,2),.7,.4,.95);composer.addPass(bloom);
+composer.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
+
+/* ui */
+let mode='cruise',hover=.6,speedSet=reduce?0:120,vel=0,off=0,t=0,ex=0,last=performance.now(),first=true;
+const spd=$('spd'),hov=$('hov');
+const fill_=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
+spd.value=speedSet;
+function syncInputs(){speedSet=+spd.value;hover=hov.value/100;$('oSpd').textContent=spd.value+' km/h';$('oHov').textContent=hov.value+' cm';fill_(spd);fill_(hov)}
+spd.addEventListener('input',syncInputs);hov.addEventListener('input',syncInputs);syncInputs();
+const names={cruise:'Cruise',showroom:'Showroom',wire:'Wireframe',exploded:'Exploded'};
+function setMode(m){mode=m;document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('rMode').textContent=names[m];
+  ctl.autoRotate=(m==='showroom'||m==='exploded')&&!reduce;
+  car.traverse(o=>{if(o.isMesh&&!o.userData.beam){const keep=o.userData.mat===M.purple||o.userData.mat===M.head||o.userData.mat===M.tail||o.userData.mat===M.core;o.material=(m==='wire'&&!keep)?M.wire:o.userData.mat}});}
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);composer.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?50:36;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const portrait=innerWidth<innerHeight;
+cam.position.set(portrait?11:7.6,portrait?3.9:2.4,portrait?6.3:5.9);
+
+const tmp=new THREE.Object3D();
+const wrap=(x,n)=>((x%n)+n)%n;
+function frame(now){
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;t+=dt;
+  const target=mode==='showroom'||mode==='exploded'?0:speedSet;
+  vel+=(target-vel)*Math.min(1,dt*1.8);
+  off+=vel/3.6*.32*dt;
+  for(let i=0;i<DN;i++){tmp.position.set(wrap(i*DS-off,L)-L/2,.006,0);tmp.updateMatrix();dashes.setMatrixAt(i,tmp.matrix)}
+  for(let i=DN;i<DN*2;i++){tmp.position.set(0,-5,0);tmp.updateMatrix();dashes.setMatrixAt(i,tmp.matrix)}
+  dashes.instanceMatrix.needsUpdate=true;
+  for(const p of poles)p.position.x=wrap(p.userData.i*PS-off,L)-L/2;
+  for(const b of towers)b.position.x=wrap(b.userData.x0-off*.6,L)-L/2;
+  for(let i=0;i<DUST;i++)dPos[i*3]=wrap(dX0[i]-off*1.4,80)-40;dGeo.attributes.position.needsUpdate=true;
+  const bob=reduce?0:Math.sin(t*1.7)*.045;
+  const y=hover+bob;car.position.y+=(y-car.position.y)*Math.min(1,dt*3);
+  car.rotation.z=(reduce?0:Math.sin(t*.9)*.012)+vel*.00012;
+  car.rotation.x=reduce?0:Math.sin(t*.7)*.014;
+  const k=1-Math.pow(.001,dt);ex+=((mode==='exploded'?1:0)-ex)*k*2.2;ex=Math.min(1,Math.max(0,ex));
+  for(const p of parts)p.o.position.copy(p.home).addScaledVector(p.ex,ex*(1-.1*Math.cos(t*2)*(ex>.98?1:0)));
+  const len=Math.max(.05,car.position.y+.03-(ex*.25));
+  beams.forEach((b,i)=>{b.scale.set(1,len,1);b.material.opacity=.26+(reduce?0:.05*Math.sin(t*28+i*1.7))});
+  const near=Math.max(0,1.25-car.position.y*.55);glow.material.opacity=.1+near*.2;glow.scale.setScalar(.8+car.position.y*.35);
+  orb.scale.setScalar(1+(reduce?0:.08*Math.sin(t*3)));
+  ctl.update();composer.render();
+  $('rSpeed').firstChild.nodeValue=Math.round(vel);
+  $('rAlt').firstChild.nodeValue=Math.round(car.position.y*100);
+  if(first){first=false;boot.classList.add('gone')}
+  requestAnimationFrame(frame);
+}
+car.position.y=hover;
+requestAnimationFrame(frame);
+}
+</script>
+
+</body></html>
