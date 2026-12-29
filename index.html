@@ -656,6 +656,51 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .subhead{margin:0 0 var(--s-6);font-size:clamp(1.25rem,1.6vw,1.5rem)}
 .tools{margin-top:var(--s-9)}
 .shot.live .livego{white-space:nowrap}
+/* all work index, 2026-12-29: one filterable list of every project, linking to where it lives on the page */
+.ixchips{display:flex;flex-wrap:wrap;gap:var(--s-2);margin:0 0 var(--s-6)}
+.ixchips button{font:500 14px/1 var(--body);color:var(--mist);background:transparent;border:1px solid var(--line);border-radius:var(--r-pill);padding:0 16px;min-height:44px;cursor:pointer;transition:color var(--t-fast),border-color var(--t-fast),background var(--t-fast)}
+.ixchips button:hover{color:var(--paper);border-color:var(--edge)}
+.ixchips button[aria-pressed="true"]{color:var(--void);background:var(--amber);border-color:var(--amber)}
+.ixchips button b{font-weight:600;margin-left:8px;opacity:.65}
+.ixlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-3);overflow:hidden}
+@media (max-width:1100px){.ixlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.ixlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.ixlist{grid-template-columns:minmax(0,1fr)}}
+.ixlist li{background:var(--void);display:flex}
+.ixlist li[hidden]{display:none}
+.ixlist a{display:grid;gap:var(--s-2);align-content:start;width:100%;padding:var(--s-5);color:var(--paper);text-decoration:none;transition:background var(--t-base)}
+.ixlist a:hover,.ixlist a:focus-visible{background:var(--ink)}
+.ixlist .ixcat{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+.ixlist h3{margin:0;font-size:1.15rem;line-height:1.15}
+.ixlist p{margin:0;color:var(--mist);font-size:14px;line-height:1.45}
+.ixlist .state{font-size:13px}
+.ixlist .ixgo{font-size:13px;color:var(--amber)}
+.ixnote{margin-top:var(--s-4);color:var(--mist)}
+/* tidy pass, 2026-12-29 (Karl: "what's that line to the left", "organize projects", "mobile should adapt to screen easily") */
+/* skill groups: on one column every group gets the same full-width rule above it and no side rule or side padding, so A to D line up */
+@media (max-width:560px){
+  .can>div,.can>div+div,.can>div:first-child{border-left:0!important;padding:var(--s-5) 0 var(--s-6)!important}
+  .can>div{grid-template-rows:none;grid-row:auto;display:block}
+  .can>div>*+*{margin-top:var(--s-3)}
+  .can>div:first-child{padding-top:0!important}
+}
+/* all work: on phones each project is one tight row (kind, name, status); the whole row is the link, the description waits on the page */
+@media (max-width:760px){
+  .ixlist a{grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s-3);row-gap:2px;padding:var(--s-3) var(--s-4);align-items:center}
+  .ixlist .ixcat{grid-column:1}
+  .ixlist h3{grid-column:1;font-size:1.0625rem}
+  .ixlist .state{grid-column:2;grid-row:1 / span 2;justify-self:end;text-align:right;font-size:12px;max-width:14ch;line-height:1.3}
+  .ixlist p,.ixlist .ixgo{display:none}
+  .ixchips{gap:6px;margin-bottom:var(--s-4)}
+  .ixchips button{padding:0 12px;font-size:13px}
+}
+@media (min-width:481px) and (max-width:760px){.ixlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* robot windows on phones: a 4:3 window filled edge to edge instead of a tall box with black bars above and below */
+@media (max-width:700px){
+  .shot.live[data-ondemand]{aspect-ratio:4/3}
+  .shot.live[data-ondemand] video{object-fit:cover}
+  .shot.live.gal{aspect-ratio:1/1}
+}
 </style>
 </head>
 <body>
@@ -666,6 +711,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
     <p class="avail label"><i aria-hidden="true"></i>Open to remote AI roles <span>/ Cleveland, OH</span></p>
     <button class="navtog" id="navtog" type="button" aria-expanded="false" aria-controls="navlist">Menu</button>
     <ul id="navlist">
+      <li class="opt"><a href="#index">All work</a></li>
       <li class="opt"><a href="#can">Skills</a></li>
       <li class="opt"><a href="#made">Work</a></li>
       <li class="opt"><a href="#hangar">Robots</a></li>
@@ -697,7 +743,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
       </div>
       <div class="low">
         <div>
-          <p class="lede">After 7+ years of research and data QA, I've been building with AI full time since March 2026: <b>an iPhone app on the App Store</b>, <b>a three-channel AI video studio</b> and <b>my own local AI assistant</b>, all from one PC.</p>
+          <p class="lede">After 7+ years of research and data QA, I've been building with AI full time since March 2026: <b>an iPhone app on the App Store</b>, <b>a three-channel AI video studio</b> and <b>my own local AI assistant</b>, plus 3D robots and browser games, all from one PC.</p>
           <div class="cta"><a class="btn primary" href="#app">See the app</a><a class="btn" href="#contact">Hire me</a></div>
         </div>
         <ul class="rail" aria-label="Three live projects">
@@ -724,6 +770,41 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 </header>
 
 <main id="main">
+
+<section id="index">
+  <div class="wrap">
+    <div class="head">
+      <h2>Everything I've built</h2>
+      <p class="sub"><b>All work, in one place.</b> 22 projects since March 2026, sorted by kind. Pick a filter, then press a project to jump to it.</p>
+    </div>
+    <div class="ixchips" id="ixchips" role="group" aria-label="Filter projects"><button type="button" data-f="all" aria-pressed="true">All<b>22</b></button><button type="button" data-f="app" aria-pressed="false">Apps and tools<b>4</b></button><button type="button" data-f="ai" aria-pressed="false">AI assistant<b>2</b></button><button type="button" data-f="studio" aria-pressed="false">Video studio<b>5</b></button><button type="button" data-f="robots" aria-pressed="false">Robots<b>3</b></button><button type="button" data-f="games" aria-pressed="false">Games<b>6</b></button><button type="button" data-f="ideas" aria-pressed="false">Ideas<b>2</b></button></div>
+    <ul class="ixlist" id="ixlist">
+      <li data-c="app"><a href="#app"><span class="ixcat">App</span><h3>Pixtective</h3><span class="state" style="--c:var(--ok)">Live on the App Store</span><p>An iPhone app that tells you if a photo in a post was made or edited by AI.</p><span class="ixgo">See the app <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="ai"><a href="#kyvern"><span class="ixcat">AI assistant</span><h3>Kyvern</h3><span class="state" style="--c:var(--ok)">Working, improved nightly</span><p>A private AI assistant that lives on my own PC, with a voice, a guard and hands on the desktop.</p><span class="ixgo">See Kyvern <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="ai"><a href="#filmpiece"><span class="ixcat">Motion graphics</span><h3>Kyvern opening film</h3><span class="state" style="--c:var(--ok)">Finished</span><p>A 13-second title sequence: an energy ball forms, plates assemble and the name lands.</p><span class="ixgo">Watch it <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="studio"><a href="#lark"><span class="ixcat">Video studio</span><h3>Larkworks</h3><span class="state" style="--c:var(--ok)">Live on YouTube and TikTok</span><p>My AI video studio: three short-form channels sharing one checked, nine-step pipeline.</p><span class="ixgo">See the studio <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="studio"><a href="#lark"><span class="ixcat">Channel</span><h3>Little Wonders Club</h3><span class="state" style="--c:var(--ok)">Posting</span><p>Bright songs and learning clips for kids, three a week.</p><span class="ixgo">See the channel <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="studio"><a href="#lark"><span class="ixcat">Channel</span><h3>Yuna Mizuhara</h3><span class="state" style="--c:var(--ok)">Posting</span><p>A virtual character with a locked look and a fixed voice, now telling stories about being an AI.</p><span class="ixgo">See the channel <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="studio"><a href="#lark"><span class="ixcat">Channel</span><h3>Bacon and Socks</h3><span class="state" style="--c:var(--ok)">Posting</span><p>Two real cats turned into animated characters, built from photos and footage of them.</p><span class="ixgo">See the channel <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="studio"><a href="#gallery"><span class="ixcat">Photos and video</span><h3>Gallery</h3><span class="state" style="--c:var(--ok)">21 cards</span><p>Frames and clips from all three channels and Kyvern's live wallpapers.</p><span class="ixgo">Open the gallery <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="robots"><a href="#sentinelview"><span class="ixcat">3D robot</span><h3>Kyv, the Kyvern Sentinel</h3><span class="state" style="--c:var(--ok)">Live</span><p>Kyvern's robot body, playable in the browser: robot, Drake and a fighter jet you can fly.</p><span class="ixgo">Play with Kyv <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="robots"><a href="#sentinel"><span class="ixcat">3D concept</span><h3>Hover car</h3><span class="state">Concept</span><p>A levitating car in the Sentinel's style, with cruise, showroom and exploded views.</p><span class="ixgo">See the forms <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="robots"><a href="#bitsy"><span class="ixcat">3D robot</span><h3>Bitsy BT-8</h3><span class="state" style="--c:var(--ok)">Live</span><p>A robot companion that unfolds from an armoured cube into six forms.</p><span class="ixgo">Play with Bitsy <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="games"><a href="#games"><span class="ixcat">Game</span><h3>Halvenstar</h3><span class="state" style="--c:var(--ok)">Playable preview</span><p>A chibi elemental action game. Pick a hero, fight shadow waves, fuse elements.</p><span class="ixgo">See the game <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="games"><a href="#games"><span class="ixcat">Game</span><h3>Wriggle Down</h3><span class="state" style="--c:var(--ok)">Playable</span><p>Dig real 3D tunnels as an earthworm and evolve all the way to a badger. Made for phones.</p><span class="ixgo">See the game <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="games"><a href="#moonpearl"><span class="ixcat">Game</span><h3>Tides of the Moonpearl</h3><span class="state" style="--c:var(--amber)">Playable, new</span><p>Swim the deep, gather treasure, sell it to an octopus and pay the moon back.</p><span class="ixgo">See the game <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="games"><a href="#games"><span class="ixcat">Game</span><h3>Space Maintenance Station</h3><span class="state" style="--c:var(--amber)">In development</span><p>Run a repair shop on a space station while an ark of refugees heads your way.</p><span class="ixgo">See the game <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="games"><a href="#oddsock"><span class="ixcat">Game prototype</span><h3>Odd Sock</h3><span class="state">Prototype, paused</span><p>A play-money laundry game: bet socks on the colour the wash will turn.</p><span class="ixgo">See the prototype <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="games"><a href="#games"><span class="ixcat">Game series</span><h3>Classic Facebook tributes</h3><span class="state">Planned</span><p>Remakes of the old Facebook games with my own art and code, starting with Pocket Pets.</p><span class="ixgo">See the plan <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="app"><a href="#tools"><span class="ixcat">Colour toy</span><h3>Hue Wash</h3><span class="state" style="--c:var(--ok)">Playable</span><p>Pour detergent colours into a washing machine and get your mix as a hex code.</p><span class="ixgo">See it <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="app"><a href="#tools"><span class="ixcat">Web app</span><h3>Squish</h3><span class="state" style="--c:var(--ok)">Working</span><p>A free file compressor that runs in the browser. Nothing is uploaded.</p><span class="ixgo">See it <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="app"><a href="#wip"><span class="ixcat">Service</span><h3>Cleanup service</h3><span class="state" style="--c:var(--ok)">Live on Fiverr</span><p>A $35 Excel and CSV cleanup gig, with a change log on every delivery.</p><span class="ixgo">See where it stands <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="ideas"><a href="#next"><span class="ixcat">App idea</span><h3>Camera preset</h3><span class="state">Idea</span><p>Photo adjustment with no AI: light, exposure and presets that never change how you look.</p><span class="ixgo">See the idea <span aria-hidden="true">&#8595;</span></span></a></li>
+      <li data-c="ideas"><a href="#next"><span class="ixcat">App idea</span><h3>Sticker and emoji packs</h3><span class="state">Idea</span><p>Text stickers and emoji packs for phones, from my creative side.</p><span class="ixgo">See the idea <span aria-hidden="true">&#8595;</span></span></a></li>
+    </ul>
+    <p class="small ixnote" id="ixcount" aria-live="polite">Showing all 22 projects.</p>
+  </div>
+</section>
 
 <section id="can">
   <div class="wrap">
@@ -912,7 +993,7 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   <div class="wrap">
     <div class="head">
       <h2>Arklon Arcade</h2>
-      <p class="sub"><b>Games I'm making.</b> My game studio under Arklon Labs. Every game here runs in the browser and works on a phone. Press Play to open it in a new tab.</p>
+      <p class="sub"><b>Games I'm making.</b> My game studio under Arklon Labs, built with Godot 4 and Claude Code. Every game here runs in the browser and works on a phone. Press Play to open it in a new tab.</p>
     </div>
     <div class="arc">
     <ul class="cards">
@@ -926,16 +1007,26 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
         <h3 class="h4">Wriggle Down</h3>
         <p class="small">Start as an earthworm, dig real 3D tunnels through five underground layers and evolve all the way to a badger. 15 levels with stars and a boss fight, plus a free dig mode.</p>
         <div class="cta"><a class="btn primary" href="play/wriggle-down/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
+      <li class="card" id="moonpearl"><div class="pic"><img src="media/games/moonpearl.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tides of the Moonpearl: an orange and teal nautilus swims under a rock ledge past coral reefs and sunken stone arches"></div>
+        <p class="meta small"><span class="state" style="--c:var(--ok)">Playable, new</span><span>3D ocean adventure</span></p>
+        <h3 class="h4">Tides of the Moonpearl</h3>
+        <p class="small">The ocean is on loan from the moon, and someone broke the deposit. Swim through three ocean zones, gather treasure and sell it to Captain Inka the octopus. Unlock nine sea creatures, each with one skill, and calm three guardians to reach one of two endings.</p>
+        <div class="cta"><a class="btn primary" href="play/moonpearl/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
       <li class="card"><div class="pic"><img src="media/games/space-station.webp" width="960" height="600" loading="lazy" decoding="async" alt="Space Maintenance Station's title screen on a phone: a space station above a blue planet, with Catch, Clear, Build, Serve, Decide under the title"></div>
         <p class="meta small"><span class="state" style="--c:var(--amber)">In development</span><span>Mobile game</span></p>
         <h3 class="h4">Space Maintenance Station</h3>
         <p class="small">Run a repair shop on a space station. Catch drifting modules with a 3D claw, clear and build rooms, fix what customers bring in, and make hard calls at night while an ark of refugees heads your way.</p>
         <div class="cta"><a class="btn primary" href="play/space-station/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
+      <li class="card" id="oddsock"><div class="pic"><img src="media/games/odd-sock.webp" width="960" height="600" loading="lazy" decoding="async" alt="Odd Sock: a white washing machine with big eyes, orange dye and socks swirling behind its round door, and a black and white cat sitting on top"></div>
+        <p class="meta small"><span class="state">Prototype, paused</span><span>Play-money laundry game</span></p>
+        <h3 class="h4">Odd Sock</h3>
+        <p class="small">Pour detergent and bet socks on the colour the wash will turn, while two cats run the table. Play money only, and socks are never sold. It's on hold while I try a simpler card game.</p>
+        <div class="cta"><a class="btn primary" href="play/odd-sock/index.html" target="_blank" rel="noopener">Try the prototype <span aria-hidden="true">↗</span></a></div></li>
     </ul>
     <p class="note small arcnext">Next in the arcade: tribute remakes of the classic Facebook games, made with my own art and code. Pocket Pets, Harvest Hollow, Bistro Block, Turbo Karts and Critter Clash are first.</p>
     </div>
 
-    <div class="tools">
+    <div class="tools" id="tools">
     <h3 class="subhead">Small tools</h3>
     <ul class="cards">
       <li class="card"><div class="pic"><img src="media/games/hue-wash.webp" width="960" height="600" loading="lazy" decoding="async" alt="Hue Wash: a white washing machine with a round window, colour detergent bottles on a shelf and a mixed colour swatch"></div>
@@ -977,19 +1068,21 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   <div class="wrap">
     <div class="head">
       <h2>What's on the bench</h2>
-      <div class="sub"><p><b>Work in progress,</b> updated December 12, 2026.</p><ul class="legend stages small" aria-label="Legend"><li class="done">Done</li><li class="now">Happening now</li><li>Up next</li></ul></div>
+      <div class="sub"><p><b>Work in progress,</b> updated December 29, 2026.</p><ul class="legend stages small" aria-label="Legend"><li class="done">Done</li><li class="now">Happening now</li><li>Up next</li></ul></div>
     </div>
     <div class="rows">
       <div class="row bench"><div><h3 class="h4">Pixtective</h3><p class="small">Version 1.0 went live on the App Store on December 2, 2026. Version 1.2, with a new look and the Pixtective Plus plan, was approved on December 7, 2026. The app is free; Plus is optional. Android is next: the Google Play account was set up on December 8, and a 14-day closed test comes before the public launch.</p></div>
         <ol class="stages small"><li class="done">Designed</li><li class="done">Built</li><li class="done">Tested on TestFlight</li><li class="done">Submitted</li><li class="done">Approved</li><li class="done">On the App Store</li><li class="done">Version 1.2 with Plus</li><li class="done">Google Play account</li><li class="now">Android closed test</li><li>On Google Play</li></ol></div>
-      <div class="row bench"><div><h3 class="h4">Larkworks</h3><p class="small"><span class="roll">57</span> episodes on the tracker. <span class="roll">30</span> are posted or scheduled across all three channels, with posts lined up through December 24.</p></div>
-        <ol class="stages small"><li class="done">Pipeline built</li><li class="done">First episode live</li><li class="done">All three channels posting</li><li class="done">December batch scheduled</li><li class="now">Posting through December 24</li><li>Renders for the next batch</li></ol></div>
+      <div class="row bench"><div><h3 class="h4">Larkworks</h3><p class="small">As of mid-December, <span class="roll">57</span> episodes were on the tracker and <span class="roll">30</span> were posted or scheduled across all three channels. Over the holidays the channels post on a schedule while I travel.</p></div>
+        <ol class="stages small"><li class="done">Pipeline built</li><li class="done">First episode live</li><li class="done">All three channels posting</li><li class="done">December batch scheduled</li><li class="now">Holiday posting on a schedule</li><li>Renders for the January batch</li></ol></div>
       <div class="row bench"><div><h3 class="h4">Kyvern</h3><p class="small">It opens and switches apps on my PC, sets the desk lights and runs nightly routines. New since then: a sticky-note task board on my desktop, a wallpaper library, and a meeting mode with a live transcript. Working inside apps comes next.</p></div>
         <ol class="stages small"><li class="done">Opening film</li><li class="done">Voice in and out</li><li class="done">Guard and ComfyUI bridge</li><li class="done">Own app with animated face</li><li class="done">PC hands: apps, windows, lights</li><li class="done">Task board, wallpapers, meeting mode</li><li class="now">Nightly routines and self-improvement</li><li>Working inside apps</li></ol></div>
       <div class="row bench"><div><h3 class="h4">Cleanup service</h3><p class="small">A $35 Excel and CSV cleanup gig on Fiverr. Every delivery comes with a change log.</p></div>
         <ol class="stages small"><li class="done">Cleanup engine built</li><li class="done">Gig live on Fiverr</li><li class="now">Waiting for the first order</li></ol></div>
-      <div class="row bench"><div><h3 class="h4">Python</h3><p class="small">Learning it so I can automate more of my own pipeline.</p></div>
-        <ol class="stages small"><li class="now">Learning</li><li>Automating my own tools</li></ol></div>
+      <div class="row bench"><div><h3 class="h4">Arklon Arcade</h3><p class="small">Four games now play in the browser: the Halvenstar arena, Wriggle Down, Space Maintenance Station and Tides of the Moonpearl, which landed on December 28. Odd Sock is paused while I try card game ideas. The classic Facebook tributes come after that.</p></div>
+        <ol class="stages small"><li class="done">Game studio set up</li><li class="done">Wriggle Down</li><li class="done">Halvenstar arena</li><li class="done">Space Maintenance Station</li><li class="done">Tides of the Moonpearl</li><li class="now">Card game ideas</li><li>Facebook tributes</li></ol></div>
+      <div class="row bench"><div><h3 class="h4">Learning</h3><p class="small">Free developer courses with certificates, starting with Anthropic Academy on December 16, plus Python so I can automate more of my own pipeline.</p></div>
+        <ol class="stages small"><li class="done">Courses started</li><li class="now">Earning certificates</li><li>Automating my own tools</li></ol></div>
     </div>
   </div>
 </section>
@@ -2429,6 +2522,20 @@ if (fxOn('cursor')) {
   addEventListener('keydown', e => { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); b.focus(); } });
   document.addEventListener('click', e => { if (!n.contains(e.target)) set(false); });
   matchMedia('(min-width:901px)').addEventListener('change', () => set(false)); })();
+</script>
+<script>
+/* all work index: filter chips */
+(() => {
+  const box = document.getElementById('ixchips'), list = document.getElementById('ixlist'), note = document.getElementById('ixcount');
+  if (!box || !list) return;
+  const items = [...list.children], btns = [...box.querySelectorAll('button')];
+  btns.forEach(b => b.addEventListener('click', () => {
+    const f = b.dataset.f; let n = 0;
+    btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    items.forEach(li => { const on = f === 'all' || li.dataset.c === f; li.hidden = !on; if (on) n++; });
+    if (note) note.textContent = f === 'all' ? 'Showing all ' + n + ' projects.' : 'Showing ' + n + ' of ' + items.length + ' projects: ' + b.firstChild.textContent.toLowerCase() + '.';
+  }));
+})();
 </script>
 </body>
 </html>
