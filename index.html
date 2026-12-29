@@ -652,7 +652,23 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
 .card .meta{margin-top:var(--s-2)}
 .card>p.small{color:var(--mist);max-width:52ch}
 .card .cta{margin-top:var(--s-2)}
-.arcnext{margin-top:var(--s-7);max-width:68ch}
+/* arcade, compact (Karl 2026-12-29: "organize and just put a caption"): small tiles, one-line captions */
+#games .arc .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-6) var(--s-4)}
+#games .tools .cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-6) var(--s-4)}
+#games .card{gap:var(--s-2)}
+#games .card .meta{margin-top:var(--s-1);display:flex;flex-wrap:wrap;gap:4px 10px}
+#games .card .meta span:not(.state){display:none}
+#games .card .h4{font-size:1.125rem;line-height:1.2;margin:0}
+#games .card>p.small{font-size:14px;line-height:1.45}
+#games .card .cta{margin-top:var(--s-1);display:flex;flex-wrap:wrap;gap:6px}
+#games .card .cta .btn{min-height:40px;padding:0 14px;font-size:13px}
+#games .tools{margin-top:var(--s-7)}
+#games .subhead{margin-bottom:var(--s-4)}
+#games .arclink{grid-column:8/-1;margin:0}
+@media (max-width:1300px){#games .arc .cards,#games .tools .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){#games .arc .cards,#games .tools .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-5) var(--s-3)}
+  #games .card .h4{font-size:1rem} #games .card>p.small{font-size:13px} #games .arclink{grid-column:1/-1}
+  #games .card .cta .btn{flex:1 1 100%;justify-content:center;padding:0 8px}}
 .subhead{margin:0 0 var(--s-6);font-size:clamp(1.25rem,1.6vw,1.5rem)}
 .tools{margin-top:var(--s-9)}
 .shot.live .livego{white-space:nowrap}
@@ -993,37 +1009,37 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
   <div class="wrap">
     <div class="head">
       <h2>Arklon Arcade</h2>
-      <p class="sub"><b>Games I'm making.</b> My game studio under Arklon Labs, built with Godot 4 and Claude Code. Every game here runs in the browser and works on a phone. Press Play to open it in a new tab.</p>
+      <p class="sub"><b>Games I'm making.</b> Built with Godot 4 and Claude Code, playable in the browser and on phones.</p>
+      <p class="arclink"><a class="btn" href="https://arklonlabs.com/#games" target="_blank" rel="noopener">Arklon Arcade on arklonlabs.com <span aria-hidden="true">↗</span></a></p>
     </div>
     <div class="arc">
     <ul class="cards">
       <li class="card"><div class="pic"><img src="media/games/halvenstar.webp" width="960" height="600" loading="lazy" decoding="async" alt="Halvenstar's four chibi heroes on display stands: Saffo the ember fox-kin, Lumaru the axolotl, Mossmund the stone golem and Kestrie the bird-folk"></div>
         <p class="meta small"><span class="state" style="--c:var(--ok)">Playable preview</span><span>3D action</span></p>
         <h3 class="h4">Halvenstar</h3>
-        <p class="small">A chibi elemental action game with a hidden sci-fi twist. Pick one of four heroes, fight waves of shadow creatures, collect element orbs and release them as triples, fusions and crown moves.</p>
+        <p class="small">Pick a chibi hero, fight shadow waves and fuse elements.</p>
         <div class="cta"><a class="btn primary" href="play/halvenstar/index.html" target="_blank" rel="noopener">Play the arena <span aria-hidden="true">↗</span></a><a class="btn" href="play/halvenstar/characters.html" target="_blank" rel="noopener">Character sheets <span aria-hidden="true">↗</span></a></div></li>
       <li class="card"><div class="pic"><video src="media/games/wriggle-down.mp4" poster="media/games/wriggle-down.webp" width="960" height="600" autoplay muted loop playsinline preload="none" aria-label="Wriggle Down gameplay: a pink earthworm tunnels through brown soil under a flower meadow, eating carrots and bonuses"></video></div>
         <p class="meta small"><span class="state" style="--c:var(--ok)">Playable</span><span>3D, made for phones</span></p>
         <h3 class="h4">Wriggle Down</h3>
-        <p class="small">Start as an earthworm, dig real 3D tunnels through five underground layers and evolve all the way to a badger. 15 levels with stars and a boss fight, plus a free dig mode.</p>
+        <p class="small">Dig 3D tunnels as an earthworm and evolve into a badger.</p>
         <div class="cta"><a class="btn primary" href="play/wriggle-down/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
       <li class="card" id="moonpearl"><div class="pic"><img src="media/games/moonpearl.webp" width="960" height="540" loading="lazy" decoding="async" alt="Tides of the Moonpearl: an orange and teal nautilus swims under a rock ledge past coral reefs and sunken stone arches"></div>
         <p class="meta small"><span class="state" style="--c:var(--ok)">Playable, new</span><span>3D ocean adventure</span></p>
         <h3 class="h4">Tides of the Moonpearl</h3>
-        <p class="small">The ocean is on loan from the moon, and someone broke the deposit. Swim through three ocean zones, gather treasure and sell it to Captain Inka the octopus. Unlock nine sea creatures, each with one skill, and calm three guardians to reach one of two endings.</p>
+        <p class="small">Swim three ocean zones and sell treasure to an octopus.</p>
         <div class="cta"><a class="btn primary" href="play/moonpearl/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
       <li class="card"><div class="pic"><img src="media/games/space-station.webp" width="960" height="600" loading="lazy" decoding="async" alt="Space Maintenance Station's title screen on a phone: a space station above a blue planet, with Catch, Clear, Build, Serve, Decide under the title"></div>
         <p class="meta small"><span class="state" style="--c:var(--amber)">In development</span><span>Mobile game</span></p>
         <h3 class="h4">Space Maintenance Station</h3>
-        <p class="small">Run a repair shop on a space station. Catch drifting modules with a 3D claw, clear and build rooms, fix what customers bring in, and make hard calls at night while an ark of refugees heads your way.</p>
+        <p class="small">Run a repair shop on a space station before the ark arrives.</p>
         <div class="cta"><a class="btn primary" href="play/space-station/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
       <li class="card" id="oddsock"><div class="pic"><img src="media/games/odd-sock.webp" width="960" height="600" loading="lazy" decoding="async" alt="Odd Sock: a white washing machine with big eyes, orange dye and socks swirling behind its round door, and a black and white cat sitting on top"></div>
         <p class="meta small"><span class="state">Prototype, paused</span><span>Play-money laundry game</span></p>
         <h3 class="h4">Odd Sock</h3>
-        <p class="small">Pour detergent and bet socks on the colour the wash will turn, while two cats run the table. Play money only, and socks are never sold. It's on hold while I try a simpler card game.</p>
+        <p class="small">Bet play-money socks on the colour the wash will turn.</p>
         <div class="cta"><a class="btn primary" href="play/odd-sock/index.html" target="_blank" rel="noopener">Try the prototype <span aria-hidden="true">↗</span></a></div></li>
     </ul>
-    <p class="note small arcnext">Next in the arcade: tribute remakes of the classic Facebook games, made with my own art and code. Pocket Pets, Harvest Hollow, Bistro Block, Turbo Karts and Critter Clash are first.</p>
     </div>
 
     <div class="tools" id="tools">
@@ -1032,12 +1048,12 @@ html.lenis.lenis-smooth{scroll-behavior:auto!important}
       <li class="card"><div class="pic"><img src="media/games/hue-wash.webp" width="960" height="600" loading="lazy" decoding="async" alt="Hue Wash: a white washing machine with a round window, colour detergent bottles on a shelf and a mixed colour swatch"></div>
         <p class="meta small"><span class="state" style="--c:var(--ok)">Playable</span><span>Colour toy</span></p>
         <h3 class="h4">Hue Wash</h3>
-        <p class="small">A calming colour-mixing toy. Pour detergent colours into a washing machine, hit Wash and get your mix as a hex code. Sometimes a rubber duck pops out.</p>
+        <p class="small">Mix detergent colours in a washer and get a hex code.</p>
         <div class="cta"><a class="btn primary" href="play/hue-wash/index.html" target="_blank" rel="noopener">Play <span aria-hidden="true">↗</span></a></div></li>
       <li class="card"><div class="pic"><img src="media/games/squish.webp" width="960" height="600" loading="lazy" decoding="async" alt="Squish file compressor: a drop zone, three sample files with their savings, and a gauge reading 89 percent smaller"></div>
         <p class="meta small"><span class="state" style="--c:var(--ok)">Working</span><span>Web app</span></p>
         <h3 class="h4">Squish</h3>
-        <p class="small">A free file compressor that runs in the browser. Drop files in and watch them shrink: photos are re-encoded smaller and everything else is zipped. Nothing is uploaded.</p>
+        <p class="small">Shrink files right in the browser. Nothing is uploaded.</p>
         <div class="cta"><a class="btn primary" href="play/squish/index.html" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></div></li>
     </ul>
     </div>
